@@ -1,0 +1,54 @@
+---
+// Пока нет видео — SVG-постер из v5 и метка «Здесь будет видео»
+import Stamp from '../ui/Stamp.astro';
+
+const dirs = [
+  { href: '/oborudovanie/', label: 'Установки' },
+  { href: '/zra/', label: 'Запорная арматура' },
+  { href: '/egs/', label: 'ЭГС' },
+  { href: '/neftservis/', label: 'Нефтесервис' },
+];
+---
+<section class="hero" aria-label="О заводе">
+  <div class="hv">
+    <svg class="poster" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><radialGradient id="hl" cx="62%" cy="30%" r="70%"><stop offset="0" stop-color="#3A3C41"/><stop offset="1" stop-color="#16171A"/></radialGradient></defs>
+      <rect width="1600" height="900" fill="url(#hl)"/>
+      <g fill="none" stroke="#4A4C51" stroke-width="1.3"><path d="M0 900L700 400M1600 900L900 400M360 900L760 400M1240 900L840 400M0 760L700 400M1600 760L900 400"/><path d="M700 400H900M640 430H960M540 490H1060M380 590H1220M100 790H1500"/><path d="M180 0V790M280 0V700M1420 0V790M1320 0V700M450 60V560M1150 60V560M560 140V480M1040 140V480M630 190V430M970 190V430"/><path d="M0 140H1600M120 185H1480M360 240H1240M520 280H1080"/><path d="M790 185V380M810 185V380M776 380h48v22h-48z"/></g>
+      <g stroke="#7A7D83" stroke-width="1.6" fill="#26272B"><path d="M560 610h480a64 64 0 0 1 0 128H560a64 64 0 0 1 0-128z"/><ellipse cx="560" cy="674" rx="26" ry="64"/><path d="M640 738l-22 54h96l-22-54M960 738l-22 54h96l-22-54" fill="none"/><path d="M800 610v-40h28v40M700 610v-22h18v22" fill="none"/></g>
+    </svg>
+    <div class="scrim"></div>
+    <span class="vtag"><svg class="ico"><use href="#i-vid" /></svg>Здесь будет видео 1920×1080</span>
+    <div class="htxt">
+      <h1>Завод нефтегазового оборудования в Оренбурге</h1>
+      <p>Проектируем, изготавливаем и обслуживаем комплексы и отдельные единицы нефтегазовой отрасли. Работаем на объектах заказчика.</p>
+      <div class="acts">
+        <Stamp href="#zapros">Отправить ТЗ</Stamp>
+        <Stamp href="/oborudovanie/" alt>Посмотреть оборудование</Stamp>
+      </div>
+    </div>
+  </div>
+  <nav class="dirs" aria-label="Направления">
+    {dirs.map((d) => <a href={d.href}>{d.label} <svg class="ico"><use href="#i-ar" /></svg></a>)}
+  </nav>
+</section>
+
+<style is:global>
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+.hero{height:calc(100svh - var(--hh));min-height:600px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--g1)}
+.hv{position:relative;overflow:hidden;background:#16171A}
+.hv video,.hv .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hv.has-video .poster{display:none}
+.scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,13,15,.86) 0%,rgba(12,13,15,.6) 34%,rgba(12,13,15,.1) 64%,rgba(12,13,15,0)),linear-gradient(0deg,rgba(12,13,15,.5),rgba(12,13,15,0) 40%)}
+.htxt{position:absolute;left:var(--g);bottom:clamp(32px,6vh,72px);width:min(780px,calc(100% - 2*var(--g)));color:#fff;display:flex;flex-direction:column;gap:22px;animation:enter .9s cubic-bezier(.2,.8,.2,1) both}
+.htxt h1{font-size:clamp(38px,4.6vw,72px);line-height:1.04}
+.htxt p{font-size:clamp(16px,1.25vw,19px);color:#D9D6CF;max-width:52ch}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.vtag{position:absolute;right:var(--g);top:18px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#A29E96;background:rgba(23,24,26,.8);padding:5px 9px;border:1px dashed #55575C;border-radius:4px}
+.dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--ground)}
+.dirs a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--g);min-height:clamp(76px,9vh,104px);text-decoration:none;font-size:clamp(18px,1.4vw,24px);font-weight:600;border-left:1px solid var(--line);transition:background-color .2s}
+.dirs a:first-child{border-left:0}
+.dirs a .ico{width:22px;height:22px;transition:transform .2s}
+.dirs a:hover{background:var(--surface)}.dirs a:hover .ico{transform:translateX(4px);color:var(--acci)}
+@media(max-width:820px){.hero{height:auto;min-height:0}.hv{height:min(80svh,640px)}.dirs{grid-template-columns:1fr 1fr}.dirs a:nth-child(3){border-left:0}.dirs a:nth-child(n+3){border-top:1px solid var(--line)}.vtag{left:var(--g);right:auto}}
+</style>

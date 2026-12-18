@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import Placeholder from '../../components/ui/Placeholder.astro';
+import { getProjects, getProducts, productUrl } from '../../data/content';
+
+export async function getStaticPaths() {
+  return (await getProjects())
+    .filter((p) => p.data.published)
+    .map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const d = project.data;
+const product = (await getProducts()).find((p) => p.id === d.product.id)!;
+---
+<PageLayout
+  title={`${d.title} | Технопром`}
+  description={`${d.place}, ${d.region}: ${d.task}. Поставка: ${d.supply}.`}
+  h1={d.title}
+  lead={`${d.place}, ${d.region}`}
+  crumbs={[{ name: 'Проекты', href: '/proekty/' }, { name: d.title, href: `/proekty/${project.id}/` }]}
+>
+  <dl>
+    <dt>Задача</dt><dd>{d.task}</dd>
+    <dt>Поставка</dt><dd>{d.supply}</dd>
+    <dt>Срок</dt><dd>{d.term}</dd>
+    <dt>Год</dt><dd>{d.year}</dd>
+  </dl>
+  <p><a class="lnk" href={productUrl(product)}>{product.data.name}: страница установки</a></p>
+  <Placeholder caption="Фото объекта" class="shot" />
+</PageLayout>
+
+<style>
+  dl{display:grid;grid-template-columns:auto 1fr;gap:8px 24px}
+  dt{color:var(--muted)}
+  dd{margin:0}
+  :global(.shot){aspect-ratio:16/9;max-width:820px;margin-top:24px}
+</style>

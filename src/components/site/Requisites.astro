@@ -1,0 +1,29 @@
+---
+// Карточка предприятия с копированием реквизитов
+import Stamp from '../ui/Stamp.astro';
+import { site } from '../../data/site';
+
+const copy = `${site.legalName}, ИНН ${site.inn}, КПП ${site.kpp}, ОГРН ${site.ogrn}, ${site.address}`;
+---
+<div class="card">
+  <h3>Карточка предприятия</h3>
+  <table class="req">
+    <tbody>
+      <tr><td>Организация</td><td>{site.legalName}</td></tr>
+      <tr><td>ИНН / КПП</td><td>{site.inn} / {site.kpp}</td></tr>
+      <tr><td>ОГРН</td><td class="tbd">{site.ogrn}</td></tr>
+      <tr><td>Адрес</td><td>{site.address}</td></tr>
+    </tbody>
+  </table>
+  <Stamp alt sm icon="doc" data-copy={copy} data-copy-message="Реквизиты скопированы">Скопировать реквизиты</Stamp>
+  <slot />
+</div>
+
+<style is:global>
+.card{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.card h3{font-size:22px}
+.req{width:100%;border-collapse:collapse;font-size:15px}
+.req td{padding:8px 0;border-top:1px solid var(--line)}.req td:first-child{color:var(--muted);width:36%;padding-right:10px}
+.req td+td{font-family:var(--mono);overflow-wrap:anywhere;font-size:14px}
+.card .st{width:100%}.card .st>span{justify-content:flex-start}
+</style>

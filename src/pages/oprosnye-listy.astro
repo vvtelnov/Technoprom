@@ -1,9 +1,13 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import Questionnaires from '../components/site/Questionnaires.astro';
 ---
 <PageLayout
   title="Опросные листы на оборудование | Технопром"
   description="Опросные листы на мобильные установки. Заполнять не обязательно: ТЗ можно прислать в любом виде."
   h1="Опросные листы"
+  lead="Заполнять не обязательно: подойдёт ТЗ в любом виде."
   crumbs={[{ name: 'Опросные листы', href: '/oprosnye-listy/' }]}
-/>
+>
+  <Questionnaires />
+</PageLayout>

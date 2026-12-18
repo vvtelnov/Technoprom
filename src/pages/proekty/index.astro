@@ -1,0 +1,32 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { getProjects, getProducts, productUrl } from '../../data/content';
+
+const projects = await getProjects();
+const products = await getProducts();
+const link = (id: string) => productUrl(products.find((p) => p.id === id)!);
+---
+<PageLayout
+  title="Выполненные проекты | Технопром, Оренбург"
+  description="Объекты, для которых Технопром поставил оборудование и выполнил работы."
+  h1="Выполненные проекты"
+  crumbs={[{ name: 'Проекты', href: '/proekty/' }]}
+>
+  <div class="pgrid">
+    {projects.map((p) => (
+      <article class="item">
+        {!p.data.published && <span class="tbd">Пример, не настоящий объект</span>}
+        <h2>{p.data.published ? <a href={`/proekty/${p.id}/`}>{p.data.title}</a> : p.data.title}</h2>
+        <p>{p.data.place}, {p.data.region}</p>
+        <p>{p.data.task}</p>
+        <a class="lnk" href={link(p.data.product.id)}>Страница установки</a>
+      </article>
+    ))}
+  </div>
+</PageLayout>
+
+<style>
+  .item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:10px}
+  .item h2{font-size:20px;margin:0}
+  .item a{align-self:flex-start}
+</style>

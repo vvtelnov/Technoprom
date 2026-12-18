@@ -5,22 +5,26 @@ import type { ImageMetadata } from 'astro';
 
 interface Props {
   caption: string;
-  /** CSS aspect-ratio, например "4/3" */
-  ratio?: string;
   src?: ImageMetadata;
   alt?: string;
+  /** Светлый блок «Фото появится позже» */
+  soon?: boolean;
+  dark?: boolean;
+  class?: string;
 }
-const { caption, ratio = '4/3', src, alt = caption } = Astro.props;
+const { caption, src, alt = caption, soon, dark, class: cls } = Astro.props;
 ---
 {src ? (
-  <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[800, 1200, 2000, src.width]} sizes="100vw" class="pic" />
+  <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[640, 1200, src.width]} sizes="(max-width: 900px) 100vw, 60vw" class:list={['pic', cls]} />
+) : soon ? (
+  <div class:list={['ph', 'ph-l', cls]}>
+    <div class="soon">
+      <svg width="56" height="44" viewBox="0 0 56 44" fill="none" stroke="#373431" stroke-width="1.4" aria-hidden="true"><path d="M4 12h10l4-6h16l4 6h6a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2Z"/><circle cx="26" cy="23" r="8"/><circle cx="26" cy="23" r="4" stroke-dasharray="2 2"/><path d="M8 17h4"/><circle cx="45" cy="34" r="9" fill="#F3F2EF" stroke="#EF8129"/><path d="M45 29v5l3 2" stroke="#EF8129"/></svg>
+      <b>Фото появится позже</b><small>{caption}</small>
+    </div>
+  </div>
 ) : (
-  <div class="ph" style={`aspect-ratio:${ratio}`}>
+  <div class:list={['ph', { dk: dark }, cls]}>
     <span class="cap"><svg class="ico"><use href="#i-cam" /></svg>{caption}</span>
   </div>
 )}
-
-<style>
-  .ph{position:relative;overflow:hidden;display:flex;align-items:flex-end;background:repeating-linear-gradient(135deg,transparent 0 11px,rgba(55,52,49,.06) 11px 12px),var(--sunken)}
-  .cap{display:inline-flex;align-items:center;gap:6px;margin:10px;font-size:13px;color:var(--muted);background:rgba(243,242,239,.92);padding:3px 8px;border-radius:4px}
-</style>

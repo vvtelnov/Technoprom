@@ -1,0 +1,23 @@
+---
+import FileStamp from '../ui/FileStamp.astro';
+import { getProducts, productUrl } from '../../data/content';
+
+const items = (await getProducts()).filter((p) => p.data.direction === 'ust' && !p.data.group);
+---
+<div class="ols">
+  {items.map((p) => (
+    <div class="ol">
+      <div><b><a href={productUrl(p)}>{p.data.name}</a></b><span>{p.data.fullName}</span></div>
+      <FileStamp file={p.data.questionnaire} format="DOCX" sm>Скачать</FileStamp>
+    </div>
+  ))}
+</div>
+
+<style is:global>
+.ols{border-top:1px solid #4a4b50}
+.ol{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:10px 0;border-bottom:1px solid #3a3b3f}
+.ol div{flex:1 1 200px}.ol b{display:block;font-weight:600;font-size:15px}.ol b a{text-decoration:none}.ol span{font-size:13px;opacity:.7}
+.ol .st{align-self:center}
+.lp-body .ols{border-top:1.5px solid var(--ink)}
+.lp-body .ol{border-color:var(--line)}
+</style>

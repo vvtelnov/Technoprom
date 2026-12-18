@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import { getNews } from '../../data/content';
+
+export async function getStaticPaths() {
+  return (await getNews())
+    .filter((n) => n.data.published)
+    .map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+interface Props {
+  item: CollectionEntry<'news'>;
+}
+const { item } = Astro.props;
+const d = item.data;
+---
+<PageLayout
+  title={`${d.title} | Технопром`}
+  description={d.text.slice(0, 160)}
+  h1={d.title}
+  crumbs={[{ name: 'Новости', href: '/novosti/' }, { name: d.title, href: `/novosti/${item.id}/` }]}
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: d.title, datePublished: d.date, articleBody: d.text }}
+>
+  <div class="prose">
+    {d.date && <time datetime={d.date}>{d.date}</time>}
+    <p>{d.text}</p>
+  </div>
+</PageLayout>

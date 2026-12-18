@@ -1,9 +1,15 @@
 ---
-import PageLayout from '../layouts/PageLayout.astro';
+import PageLayout from '../../layouts/PageLayout.astro';
+import NewsCard from '../../components/ui/NewsCard.astro';
+import { getNews } from '../../data/content';
+
+const news = await getNews();
 ---
 <PageLayout
   title="Новости производства | Технопром, Оренбург"
   description="Испытания, отгрузки и работы на объектах: новости завода Технопром."
   h1="Новости производства"
   crumbs={[{ name: 'Новости', href: '/novosti/' }]}
-/>
+>
+  <div class="pgrid">{news.map((n) => <NewsCard news={n} />)}</div>
+</PageLayout>

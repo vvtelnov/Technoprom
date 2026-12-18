@@ -1,9 +1,28 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import Requisites from '../components/site/Requisites.astro';
+import Stamp from '../components/ui/Stamp.astro';
+import { site } from '../data/site';
+
+const route = `https://yandex.ru/maps/?text=${encodeURIComponent('Оренбург, 1-й проезд Донгузской улицы, 66/2')}`;
 ---
 <PageLayout
   title="Контакты и реквизиты | Технопром, Оренбург"
   description="ООО «Технопром»: Оренбург, 1-й проезд Донгузской улицы, 66/2. Телефон +7 (3532) 99-99-88, sale@tehnoprom.info."
   h1="Контакты"
   crumbs={[{ name: 'Контакты', href: '/kontakty/' }]}
-/>
+>
+  <div class="cols">
+    <div class="prose">
+      <p><a class="mono" href={site.phoneHref}>{site.phone}</a></p>
+      <p><a class="mono" href={`mailto:${site.email}`} data-copy={site.email}>{site.email}</a></p>
+      <p>{site.address}</p>
+      <Stamp href={route} alt icon="pin" target="_blank" rel="noopener">Построить маршрут</Stamp>
+    </div>
+    <Requisites />
+  </div>
+</PageLayout>
+
+<style>
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:28px;align-items:start}
+</style>

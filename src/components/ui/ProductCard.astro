@@ -1,0 +1,21 @@
+---
+import { productUrl, type Product } from '../../data/content';
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const p = product.data;
+---
+<a class="pc gp" href={productUrl(product)}>
+  <span class="grip"></span>
+  <div class="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg>фото</span></div>
+  <div class="pb">
+    <div class="code">{p.code}</div>
+    <h3>{p.name}: {p.fullName.toLowerCase()}</h3>
+    <dl>
+      {p.keySpecs.map((r) => <div><dt>{r.label}</dt><dd class:list={{ tbd: r.tbd }}>{r.value}</dd></div>)}
+    </dl>
+    <span class="st alt sm"><span>Характеристики</span><i><svg class="ico" width="16" height="16"><use href="#i-ar" /></svg></i></span>
+  </div>
+</a>

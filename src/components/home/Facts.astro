@@ -1,0 +1,44 @@
+---
+import { facts } from '../../data/facts';
+---
+<section class="facts gridbg" aria-label="Завод в цифрах">
+  <div class="fgrid" id="facts">
+    {facts.map((f) => (
+      <div class="fq"><b>{f.tbd && <span class="tbd">{f.tbd}</span>}{f.tbd ? ' ' : ''}{f.text}</b></div>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Квадраты по очереди подсвечиваются при первом появлении
+  const grid = document.getElementById('facts');
+  if (grid && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const items = [...grid.children];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        observer.disconnect();
+        items.forEach((q, i) => {
+          setTimeout(() => q.classList.add('lit'), 300 + i * 650);
+          setTimeout(() => q.classList.remove('lit'), 300 + i * 650 + 900);
+        });
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(grid);
+  }
+</script>
+
+<style is:global>
+.facts{background-color:var(--g1);color:#fff;padding:clamp(28px,3vw,48px) var(--g)}
+.fgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1vw,16px)}
+.fq{aspect-ratio:1;border:1px solid #3A3B3F;background:rgba(23,24,26,.72);display:flex;align-items:flex-end;padding:clamp(16px,1.6vw,26px);position:relative;overflow:hidden;transition:border-color .35s,background-color .35s,box-shadow .35s}
+.fq::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 80%,rgba(239,129,41,.38),transparent 62%);opacity:0;transition:opacity .45s}
+.fq b{position:relative;font:600 clamp(19px,1.6vw,34px)/1.12 var(--sans);hyphens:manual;letter-spacing:-.02em;color:#fff}
+.fq b .tbd{color:#9C978E}
+.fq.lit,.fq:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 36px rgba(239,129,41,.25)}
+.fq.lit::before,.fq:hover::before{opacity:1}
+@media(max-width:1100px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.fgrid{grid-template-columns:1fr 1fr}}
+.facts.gridbg{background-color:var(--g1)}
+</style>

@@ -1,0 +1,473 @@
+# Изделия. tbd: true — значение-заглушка, выводится серым.
+# questionnaire / datasheet / drawing: путь к файлу в public/, например /files/opros-mbsnu.docx
+- id: "mbsnu"
+  order: 1
+  code: "ТХП.MBSNU"
+  name: "МБСНУ"
+  fullName: "Мобильная блочная сепарационно-наливная установка"
+  direction: "ust"
+  purpose: "Сепарация продукции скважин на нефть, газ и воду и налив нефти в автоцистерны при освоении и пробной эксплуатации."
+  keySpecs:
+    - label: "Производительность по жидкости"
+      value: "000 м³/сут"
+      tbd: true
+    - label: "Рабочее давление"
+      value: "0,0 МПа"
+      tbd: true
+  specs:
+    - label: "Объём сепаратора"
+      value: "00 м³"
+      tbd: true
+    - label: "Температура окружающей среды"
+      value: "−00…+00 °C"
+      tbd: true
+    - label: "Масса блока"
+      value: "00 т"
+      tbd: true
+    - label: "Габариты блока"
+      value: "0000×0000×0000 мм"
+      tbd: true
+  supply:
+    - "Входной манифольд"
+    - "Сепаратор"
+    - "Блок налива"
+    - "Узел учёта"
+    - "Факельная установка"
+  variants:
+    - "На раме"
+    - "Состав блоков — под задачу"
+  documents:
+    - "deklaracii-na-ustanovki"
+  published: true
+- id: "pkios"
+  order: 2
+  code: "ТХП.PKIOS"
+  name: "ПКИОС"
+  fullName: "Передвижной комплекс исследования и освоения скважин"
+  direction: "ust"
+  purpose: "Освоение скважин, вывод на режим и исследование: замер дебита и параметров продукции."
+  keySpecs:
+    - label: "Дебит по жидкости"
+      value: "000 м³/сут"
+      tbd: true
+    - label: "Рабочее давление"
+      value: "0,0 МПа"
+      tbd: true
+  specs:
+    - label: "Линий замера"
+      value: "0"
+      tbd: true
+    - label: "Температура окружающей среды"
+      value: "−00…+00 °C"
+      tbd: true
+    - label: "Масса"
+      value: "00 т"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000×0000 мм"
+      tbd: true
+  supply:
+    - "Шасси с технологическим блоком"
+    - "Замерный сепаратор"
+    - "Узел учёта"
+    - "Операторная"
+  variants:
+    - "На шасси"
+  documents:
+    - "deklaracii-na-ustanovki"
+  published: true
+- id: "mupn"
+  order: 3
+  code: "ТХП.MUPN"
+  name: "МУПН"
+  fullName: "Мобильная установка подготовки нефти"
+  direction: "ust"
+  purpose: "Получение товарной нефти из продукции скважин: сепарация, нагрев, обезвоживание, учёт и налив."
+  keySpecs:
+    - label: "Производительность по нефти"
+      value: "000 м³/сут"
+      tbd: true
+    - label: "Толщина стенки аппаратов"
+      value: "до 65 мм"
+      tbd: false
+  specs:
+    - label: "Рабочее давление"
+      value: "0,0 МПа"
+      tbd: true
+    - label: "Обводнённость на выходе"
+      value: "0,0 %"
+      tbd: true
+    - label: "Количество блоков"
+      value: "00"
+      tbd: true
+    - label: "Температура окружающей среды"
+      value: "−00…+00 °C"
+      tbd: true
+  supply:
+    - "Входной сепаратор"
+    - "Блок нагрева"
+    - "Отстойник"
+    - "Узел учёта"
+    - "Факельная установка"
+    - "Блок налива"
+  variants:
+    - "Блочное исполнение на раме"
+    - "Можно собрать из МТР заказчика"
+  documents:
+    - "deklaracii-na-ustanovki"
+  published: true
+- id: "mupsv"
+  order: 4
+  code: "ТХП.MUPSV"
+  name: "МУПСВ"
+  fullName: "Мобильная установка предварительного сброса воды"
+  direction: "ust"
+  purpose: "Отделение основной части пластовой воды от продукции скважин до подготовки или транспорта нефти."
+  keySpecs:
+    - label: "Производительность по жидкости"
+      value: "000 м³/сут"
+      tbd: true
+    - label: "Рабочее давление"
+      value: "0,0 МПа"
+      tbd: true
+  specs:
+    - label: "Остаточная обводнённость"
+      value: "00 %"
+      tbd: true
+    - label: "Объём аппарата"
+      value: "00 м³"
+      tbd: true
+    - label: "Масса"
+      value: "00 т"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000×0000 мм"
+      tbd: true
+  supply:
+    - "Аппарат сброса воды"
+    - "Узел учёта"
+    - "Обвязка и арматура"
+  variants:
+    - "На раме"
+  documents:
+    - "deklaracii-na-ustanovki"
+  published: true
+- id: "mdns"
+  order: 5
+  code: "ТХП.MDNS"
+  name: "МДНС"
+  fullName: "Мобильная дожимная насосная станция"
+  direction: "ust"
+  purpose: "Повышение давления и перекачка продукции внутри промысла."
+  keySpecs:
+    - label: "Подача"
+      value: "000 м³/сут"
+      tbd: true
+    - label: "Давление нагнетания"
+      value: "0,0 МПа"
+      tbd: true
+  specs:
+    - label: "Насосов"
+      value: "0"
+      tbd: true
+    - label: "Мощность"
+      value: "000 кВт"
+      tbd: true
+    - label: "Масса"
+      value: "00 т"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000×0000 мм"
+      tbd: true
+  supply:
+    - "Насосный блок"
+    - "Буферная ёмкость"
+    - "Обвязка и арматура"
+    - "Шкаф управления"
+  variants:
+    - "На раме"
+  documents:
+    - "deklaracii-na-ustanovki"
+  published: true
+- id: "sikn"
+  order: 6
+  code: "ТХП.SIKN"
+  name: "СИКН"
+  fullName: "Система измерения количества и показателей качества нефти"
+  direction: "ust"
+  group: "Узлы учёта"
+  purpose: "Учёт количества и контроль качества нефти при сдаче и наливе."
+  keySpecs:
+    - label: "Расход"
+      value: "000 м³/ч"
+      tbd: true
+    - label: "Давление"
+      value: "0,0 МПа"
+      tbd: true
+  specs:
+    - label: "Измерительных линий"
+      value: "0"
+      tbd: true
+    - label: "Масса"
+      value: "00 т"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000×0000 мм"
+      tbd: true
+    - label: "Исполнение"
+      value: "блочное"
+      tbd: true
+  supply:
+    - "Измерительные линии"
+    - "Блок качества"
+    - "Обвязка"
+  variants:
+    - "Состав — по проекту"
+  documents: []
+  published: true
+- id: "kran-sharovoj"
+  order: 7
+  code: "ТХП.KRAN"
+  name: "Кран шаровой"
+  fullName: "Фланцевый, для нефти, газа и воды"
+  direction: "zra"
+  purpose: "Перекрытие потока на технологических трубопроводах и в составе блочных установок."
+  keySpecs:
+    - label: "Условный диаметр"
+      value: "DN 000"
+      tbd: true
+    - label: "Давление"
+      value: "PN 00,0 МПа"
+      tbd: true
+  specs:
+    - label: "Температура среды"
+      value: "−00…+000 °C"
+      tbd: true
+    - label: "Присоединение"
+      value: "фланцевое"
+      tbd: false
+    - label: "Управление"
+      value: "ручное / редуктор"
+      tbd: true
+    - label: "Масса"
+      value: "000 кг"
+      tbd: true
+  supply:
+    - "Кран"
+    - "Ответные фланцы — по запросу"
+    - "Паспорт"
+  variants:
+    - "Для сред с сероводородом — уточняется"
+  documents:
+    - "dokumenty-na-zra"
+  published: true
+- id: "klapan-zaporno-reguliruyushchij"
+  order: 8
+  code: "ТХП.KZR"
+  name: "Клапан запорно-регулирующий"
+  fullName: "Для трубопроводов и блочных установок"
+  direction: "zra"
+  purpose: "Перекрытие и регулирование потока среды на технологических трубопроводах и в составе установок."
+  keySpecs:
+    - label: "Условный диаметр"
+      value: "DN 000"
+      tbd: true
+    - label: "Давление"
+      value: "PN 00,0 МПа"
+      tbd: true
+  specs:
+    - label: "Температура среды"
+      value: "−00…+000 °C"
+      tbd: true
+    - label: "Присоединение"
+      value: "—"
+      tbd: true
+    - label: "Масса"
+      value: "000 кг"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000 мм"
+      tbd: true
+  supply:
+    - "Клапан"
+    - "Паспорт"
+  variants:
+    - "По опросному листу заказчика"
+  documents:
+    - "dokumenty-na-zra"
+  published: true
+- id: "zadvizhka-klinovaya"
+  order: 9
+  code: "ТХП.ZK"
+  name: "Задвижка клиновая"
+  fullName: "Для нефти, газа и воды"
+  direction: "zra"
+  purpose: "Полное перекрытие потока на технологических трубопроводах."
+  keySpecs:
+    - label: "Условный диаметр"
+      value: "DN 000"
+      tbd: true
+    - label: "Давление"
+      value: "PN 00,0 МПа"
+      tbd: true
+  specs:
+    - label: "Температура среды"
+      value: "−00…+000 °C"
+      tbd: true
+    - label: "Присоединение"
+      value: "—"
+      tbd: true
+    - label: "Масса"
+      value: "000 кг"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000 мм"
+      tbd: true
+  supply:
+    - "Задвижка"
+    - "Паспорт"
+  variants:
+    - "По опросному листу заказчика"
+  documents:
+    - "dokumenty-na-zra"
+  published: true
+- id: "klapan-obratnyj"
+  order: 10
+  code: "ТХП.KO"
+  name: "Клапан обратный"
+  fullName: "Защита от обратного потока среды"
+  direction: "zra"
+  purpose: "Пропускает среду в одном направлении и не даёт ей пойти обратно."
+  keySpecs:
+    - label: "Условный диаметр"
+      value: "DN 000"
+      tbd: true
+    - label: "Давление"
+      value: "PN 00,0 МПа"
+      tbd: true
+  specs:
+    - label: "Температура среды"
+      value: "−00…+000 °C"
+      tbd: true
+    - label: "Присоединение"
+      value: "—"
+      tbd: true
+    - label: "Масса"
+      value: "000 кг"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000 мм"
+      tbd: true
+  supply:
+    - "Клапан"
+    - "Паспорт"
+  variants:
+    - "По опросному листу заказчика"
+  documents:
+    - "dokumenty-na-zra"
+  published: true
+- id: "sppk"
+  order: 11
+  code: "ТХП.SPPK"
+  name: "Клапан предохранительный (СППК)"
+  fullName: "Защита оборудования от превышения давления"
+  direction: "zra"
+  purpose: "Сбрасывает среду при превышении допустимого давления и защищает аппараты и трубопроводы."
+  keySpecs:
+    - label: "Условный диаметр"
+      value: "DN 000"
+      tbd: true
+    - label: "Давление"
+      value: "PN 00,0 МПа"
+      tbd: true
+  specs:
+    - label: "Температура среды"
+      value: "−00…+000 °C"
+      tbd: true
+    - label: "Присоединение"
+      value: "—"
+      tbd: true
+    - label: "Масса"
+      value: "000 кг"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000 мм"
+      tbd: true
+  supply:
+    - "Клапан"
+    - "Паспорт"
+  variants:
+    - "По опросному листу заказчика"
+  documents:
+    - "dokumenty-na-zra"
+  published: true
+- id: "bpk"
+  order: 12
+  code: "ТХП.BPK"
+  name: "Блок переключающих устройств (БПК)"
+  fullName: "Переключение рабочего и резервного предохранительных клапанов"
+  direction: "zra"
+  purpose: "Позволяет обслуживать предохранительный клапан без остановки аппарата."
+  keySpecs:
+    - label: "Условный диаметр"
+      value: "DN 000"
+      tbd: true
+    - label: "Давление"
+      value: "PN 00,0 МПа"
+      tbd: true
+  specs:
+    - label: "Температура среды"
+      value: "−00…+000 °C"
+      tbd: true
+    - label: "Присоединение"
+      value: "—"
+      tbd: true
+    - label: "Масса"
+      value: "000 кг"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000 мм"
+      tbd: true
+  supply:
+    - "Блок"
+    - "Паспорт"
+  variants:
+    - "По опросному листу заказчика"
+  documents:
+    - "dokumenty-na-zra"
+  published: true
+- id: "kran-sharovoj-trekhkhodovoj"
+  order: 13
+  code: "ТХП.KR3"
+  name: "Краны шаровые трёхходовые под манометр"
+  fullName: "Подключение и отключение манометров"
+  direction: "zra"
+  purpose: "Отключает манометр от линии для замены или поверки без остановки процесса."
+  keySpecs:
+    - label: "Условный диаметр"
+      value: "DN 000"
+      tbd: true
+    - label: "Давление"
+      value: "PN 00,0 МПа"
+      tbd: true
+  specs:
+    - label: "Температура среды"
+      value: "−00…+000 °C"
+      tbd: true
+    - label: "Присоединение"
+      value: "—"
+      tbd: true
+    - label: "Масса"
+      value: "000 кг"
+      tbd: true
+    - label: "Габариты"
+      value: "0000×0000 мм"
+      tbd: true
+  supply:
+    - "Кран"
+    - "Паспорт"
+  variants:
+    - "По опросному листу заказчика"
+  documents:
+    - "dokumenty-na-zra"
+  published: true

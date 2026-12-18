@@ -1,0 +1,50 @@
+---
+import Placeholder from '../ui/Placeholder.astro';
+import Stamp from '../ui/Stamp.astro';
+import { operations } from '../../data/facts';
+import { site } from '../../data/site';
+
+const route = `https://yandex.ru/maps/?text=${encodeURIComponent('Оренбург, 1-й проезд Донгузской улицы, 66/2')}`;
+---
+<section class="sec" id="proizvodstvo" data-toc="Производство">
+  <div class="sh"><h2>Производство: что делаем сами</h2></div>
+  <div class="ops">
+    {operations.map((o) => (
+      <figure class="op"><Placeholder soon caption={o.photo} /><figcaption>{o.title}</figcaption></figure>
+    ))}
+  </div>
+  <div class="visit">
+    <Placeholder soon caption="Спутниковый снимок площадки" />
+    <div class="visit-t">
+      <h3>Приезжайте на завод</h3>
+      <p>{site.address}</p>
+      <p class="note">Покажем цех, сборочный участок и лабораторию.</p>
+      <Stamp href={route} alt icon="pin" target="_blank" rel="noopener">Построить маршрут</Stamp>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
+.op{margin:0}
+.op .ph{aspect-ratio:4/3;border-radius:8px}
+.op:first-child{grid-column:span 2;grid-row:span 2}
+.op:first-child .ph{aspect-ratio:auto;height:calc(100% - 46px);min-height:320px}
+.ph.ph-l{border:1px solid var(--line);align-items:center;justify-content:center}
+.visit .ph.ph-l{border:0;border-right:1px solid var(--line)}
+.soon{display:grid;justify-items:center;gap:6px;text-align:center;background:var(--surface);border:1px solid rgba(55,52,49,.35);border-radius:2px;padding:16px 22px 14px;margin:16px;max-width:280px}
+.soon svg{margin-bottom:4px}
+.soon b{font:500 15px/1.3 var(--sans);color:var(--text)}
+.soon small{font:400 12.5px/1.35 var(--mono);color:var(--muted)}
+.op figcaption{font-size:17px;font-weight:600;margin-top:12px;line-height:1.3}
+.op .ph{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.op:hover .ph{transform:scale(1.015)}
+.visit{margin-top:32px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.visit .ph{min-height:260px}
+.visit-t{padding:28px;display:flex;flex-direction:column;gap:12px}
+.visit-t h3{font-size:22px}
+.visit-t .st{align-self:flex-start;margin-top:auto}
+@media(max-width:900px){.ops{grid-template-columns:1fr 1fr}.op:first-child{grid-column:1/-1;grid-row:auto}.op:first-child .ph{height:auto;aspect-ratio:16/9;min-height:0}.visit{grid-template-columns:1fr}}
+@media(max-width:520px){.ops{grid-template-columns:1fr}}
+.visit-t .note{color:var(--muted);font-size:15px}
+</style>

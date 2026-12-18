@@ -1,6 +1,5 @@
 ---
-// Каркас внутренней страницы: тёмная шапка с крошками и H1.
-// Оглавление слева добавится вместе с наполнением шаблонов.
+// Каркас внутренней страницы: тёмный заголовок с крошками и H1, затем содержимое.
 import BaseLayout, { type Crumb } from './BaseLayout.astro';
 
 interface Props {
@@ -8,12 +7,14 @@ interface Props {
   description: string;
   h1: string;
   lead?: string;
+  code?: string;
   crumbs: Crumb[];
   noindex?: boolean;
+  jsonLd?: object;
 }
-const { title, description, h1, lead, crumbs, noindex } = Astro.props;
+const { title, description, h1, lead, code, crumbs, noindex, jsonLd } = Astro.props;
 ---
-<BaseLayout title={title} description={description} crumbs={crumbs} noindex={noindex}>
+<BaseLayout title={title} description={description} crumbs={crumbs} noindex={noindex} jsonLd={jsonLd}>
   <section class="lp-hero gridbg">
     <nav class="crumb" aria-label="Путь">
       <a href="/">Главная</a>
@@ -24,8 +25,15 @@ const { title, description, h1, lead, crumbs, noindex } = Astro.props;
         </>
       ))}
     </nav>
-    <h1>{h1}</h1>
-    {lead && <p>{lead}</p>}
+    <div class:list={['in', { one: !Astro.slots.has('aside') }]}>
+      <div>
+        {code && <div class="code mono">{code}</div>}
+        <h1>{h1}</h1>
+        {lead && <p>{lead}</p>}
+        <slot name="actions" />
+      </div>
+      <slot name="aside" />
+    </div>
   </section>
   <div class="lp-body">
     <slot>
@@ -34,10 +42,48 @@ const { title, description, h1, lead, crumbs, noindex } = Astro.props;
   </div>
 </BaseLayout>
 
-<style>
-  .lp-hero{color:#fff;padding:clamp(28px,3vw,48px) var(--g) clamp(48px,5vw,88px)}
-  .crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--ltm);margin-bottom:clamp(28px,4vw,56px)}
-  h1{font-size:clamp(32px,4vw,64px);line-height:1.04;max-width:22ch;overflow-wrap:anywhere}
-  .lp-hero p{color:#CFCCC5;font-size:18px;max-width:60ch;margin-top:18px}
-  .lp-body{padding:clamp(48px,5vw,88px) var(--g);max-width:1440px;margin:0 auto}
+<style is:global>
+.lp-hero{background-color:var(--g1);color:#fff;padding:clamp(28px,3vw,48px) var(--g) clamp(48px,5vw,88px)}
+.crumb{display:flex;gap:8px;font-size:14px;color:var(--ltm);margin-bottom:clamp(28px,4vw,56px)}
+.crumb a{color:var(--ltm)}.crumb a:hover{color:#fff}
+.lp-hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:end}
+.lp-hero h1{font-size:clamp(36px,4vw,64px);line-height:1.04}
+.lp-hero p{color:#CFCCC5;font-size:18px;max-width:50ch;margin-top:18px}
+.lp-hero .acts{margin-top:28px}
+.lp-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lp-facts div{aspect-ratio:1;border:1px solid #3A3B3F;background:rgba(23,24,26,.72);padding:16px;display:flex;align-items:flex-end;font-weight:600;font-size:clamp(17px,1.4vw,24px);line-height:1.15}
+.lp-body{padding:clamp(48px,5vw,88px) var(--g);max-width:1440px;margin:0 auto}
+.lp-body h2{font-size:clamp(26px,2.4vw,38px);margin-bottom:28px}
+.flow{list-style:none;margin:0 0 clamp(40px,5vw,72px);padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 0;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.flow li{display:flex;align-items:center;font-size:15px;font-weight:600}
+.flow li+li::before{content:"";width:34px;height:1.5px;background:var(--acc);margin:0 10px}
+.flow small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.pc{display:grid;grid-template-rows:auto 1fr;background:var(--surface);border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit}
+.pc .ph{aspect-ratio:16/10;border-radius:7px 7px 0 0}
+.pc .pb{display:grid;gap:12px;padding:22px;align-content:start}
+.pc .code{font:500 13px var(--mono);color:var(--muted)}
+.pc h3{font-size:20px;line-height:1.25}
+.pc dl{margin:0}
+.pc dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pc dt{color:var(--muted)}.pc dd{margin:0;font-family:var(--mono);white-space:nowrap}
+.pc .st{justify-self:start;pointer-events:none}
+.pc:hover .st>i{background:var(--ink);color:var(--ground)}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-bottom:clamp(40px,5vw,72px)}
+.svc ul{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.svc li{padding:14px 0;border-bottom:1px solid var(--line);font-size:17px;display:flex;gap:14px}
+.svc li b{font:500 13px var(--mono);color:var(--muted);padding-top:3px;flex:none;width:28px}
+.svc .ph{min-height:360px;border-radius:8px}
+.steps{list-style:none;margin:0 0 clamp(40px,5vw,72px);padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.steps li{border-top:2px solid var(--ink);padding-top:12px;font-size:16px;line-height:1.4}
+.steps li:last-child{border-top-color:var(--acc)}
+.lp-cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:28px}
+.lp-cta h3{font-size:24px}
+@media(max-width:1000px){.lp-hero .in{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}.svc{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}}
+.lp-hero .in.one{grid-template-columns:minmax(0,1fr)}
+.lp-hero h1{max-width:24ch;overflow-wrap:anywhere}
+.lp-hero .code{color:var(--ltm);font-size:14px;margin-bottom:10px}
+.lp-hero .crumb{flex-wrap:wrap}
+.prose{max-width:72ch;display:flex;flex-direction:column;gap:16px;font-size:17px}
+.prose h2{margin:24px 0 0}
 </style>

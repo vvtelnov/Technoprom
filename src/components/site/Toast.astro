@@ -1,7 +1,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-  // Клик по почте копирует адрес; без JS это обычная ссылка mailto:
+  // data-copy копирует текст; у почты без JS остаётся обычная ссылка mailto:
   const toast = document.getElementById('toast')!;
   let timer: number | undefined;
   const show = (message: string) => {
@@ -14,10 +14,10 @@
   document.addEventListener('click', (e) => {
     const el = (e.target as Element).closest<HTMLElement>('[data-copy]');
     const text = el?.dataset.copy;
-    if (!text || !navigator.clipboard) return;
+    if (!el || !text || !navigator.clipboard) return;
     e.preventDefault();
     navigator.clipboard.writeText(text).then(
-      () => show(`Почта скопирована: ${text}`),
+      () => show(el.dataset.copyMessage ?? `Скопировано: ${text}`),
       () => show(text),
     );
   });

@@ -1,0 +1,16 @@
+---
+// Файл есть — ссылка на него; нет — неактивная кнопка с пометкой
+import Stamp from './Stamp.astro';
+
+interface Props {
+  file?: string;
+  format: 'PDF' | 'DOCX' | 'ZIP';
+  sm?: boolean;
+}
+const { file, format, sm } = Astro.props;
+---
+{file ? (
+  <Stamp href={file} alt sm={sm} cell={format}><slot /></Stamp>
+) : (
+  <Stamp alt sm={sm} cell={format} disabled><slot /><small>появится позже</small></Stamp>
+)}

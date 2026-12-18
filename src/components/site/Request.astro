@@ -1,9 +1,10 @@
 ---
-// Блок заявки. Яндекс Форма подключается через site.yandexFormSrc.
+// Блок заявки. Яндекс Форма подключается в одном месте: site.yandexFormSrc.
 import Stamp from '../ui/Stamp.astro';
+import Questionnaires from './Questionnaires.astro';
 import { site } from '../../data/site';
 ---
-<section class="req-s" id="zapros" aria-label="Отправить ТЗ">
+<section class="req-s dk" id="zapros" aria-label="Отправить ТЗ">
   <div class="req-in">
     <div>
       <h2>Пришлите ТЗ — ответим в течение рабочего дня</h2>
@@ -12,32 +13,46 @@ import { site } from '../../data/site';
         <a href={site.phoneHref}><svg class="ico"><use href="#i-ph" /></svg>{site.phone}</a>
         <a href={`mailto:${site.email}`} data-copy={site.email}><svg class="ico"><use href="#i-mail" /></svg>{site.email}</a>
       </div>
-      <a class="ol" href="/oprosnye-listy/">Опросные листы, если удобно</a>
+      <h3>Опросные листы, если удобно</h3>
+      <Questionnaires />
     </div>
     <div class="box">
       {site.yandexFormSrc ? (
         <iframe src={site.yandexFormSrc} title="Форма отправки ТЗ" loading="lazy"></iframe>
       ) : (
         <>
-          <p class="h">Отправить ТЗ</p>
+          <h3>Отправить ТЗ</h3>
           <p>Пришлите файл на почту: DOCX, PDF, XLSX, DWG или ZIP.</p>
-          <Stamp href={site.mailtoTz}>Написать письмо</Stamp>
+          <Stamp href={site.mailtoTz} id="tz-mail">Написать письмо</Stamp>
         </>
       )}
     </div>
   </div>
 </section>
 
-<style>
-  .req-s{background:var(--g1);color:var(--lt);padding:clamp(56px,6vw,104px) var(--g) clamp(48px,5vw,80px)}
-  .req-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,96px);max-width:1440px;margin:0 auto}
-  h2{font-size:clamp(30px,3.2vw,52px)}
-  .sub{color:var(--ltm);margin:16px 0 24px;font-size:17px;max-width:52ch}
-  .cl2{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
-  .cl2 a{font:500 19px var(--mono);text-decoration:none;color:#fff;display:inline-flex;gap:10px;align-items:center}
-  .cl2 a:hover{color:var(--acc)}
-  .box{background:var(--g2);padding:clamp(20px,3vw,40px);border-radius:8px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
-  .h{font-size:22px;font-weight:600}
-  iframe{width:100%;min-height:640px;border:0}
-  @media(max-width:900px){.req-in{grid-template-columns:1fr}}
+<script>
+  // Кнопки с data-topic подставляют тему письма
+  document.addEventListener('click', (e) => {
+    const topic = (e.target as Element).closest<HTMLElement>('[data-topic]')?.dataset.topic;
+    const mail = document.getElementById('tz-mail') as HTMLAnchorElement | null;
+    if (topic && mail) mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(topic)}`;
+  });
+</script>
+
+<style is:global>
+.req-s{background:var(--g1);color:var(--lt);padding:clamp(56px,6vw,104px) var(--g) clamp(48px,5vw,80px)}
+.req-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,96px);max-width:1440px;margin:0 auto}
+.req-s h2{font-size:clamp(30px,3.2vw,52px)}
+.req-s .sub{color:var(--ltm);margin:16px 0 24px;font-size:17px;max-width:52ch}
+.cl2{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.cl2 a{font:500 19px var(--mono);text-decoration:none;color:#fff;display:inline-flex;gap:10px;align-items:center}
+.cl2 a:hover{color:var(--acc)}
+.req-s h3{font-size:18px;margin-bottom:10px}
+.ols{border-top:1px solid #4a4b50}
+.ol{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #3a3b3f}
+.ol div{flex:1}.ol b{display:block;font-weight:600;font-size:15px}.ol span{font-size:13px;color:var(--ltm)}
+.box{background:var(--g2);padding:clamp(20px,3vw,40px);border-radius:8px;display:flex;flex-direction:column;gap:16px;align-items:flex-start;align-self:start}
+.box h3{font-size:22px}
+.box iframe{width:100%;min-height:640px;border:0}
+@media(max-width:900px){.req-in{grid-template-columns:1fr}}
 </style>

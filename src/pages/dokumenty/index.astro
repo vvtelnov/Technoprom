@@ -1,0 +1,55 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import FileStamp from '../../components/ui/FileStamp.astro';
+import { getDocuments, documentUrl } from '../../data/content';
+
+const docs = await getDocuments();
+const kinds = [...new Set(docs.map((d) => d.data.kind))];
+---
+<PageLayout
+  title="Сертификаты и декларации | Технопром, Оренбург"
+  description="Декларации, сертификаты и свидетельства ООО «Технопром» на оборудование и работы."
+  h1="Сертификаты, декларации и свидетельства"
+  crumbs={[{ name: 'Документы', href: '/dokumenty/' }]}
+>
+  <div class="filter" id="filter" role="group" aria-label="Вид документа">
+    <button type="button" class="on" data-kind="">Все</button>
+    {kinds.map((k) => <button type="button" data-kind={k}>{k}</button>)}
+  </div>
+  <div class="dlist">
+    {docs.map((d) => (
+      <div class="row" data-kind={d.data.kind}>
+        <div>
+          <h2><a href={documentUrl(d)}>{d.data.title}</a></h2>
+          <span>{[d.data.kind, d.data.number && `№ ${d.data.number}`, d.data.issuer, d.data.regulation].filter(Boolean).join(' · ')}</span>
+        </div>
+        <FileStamp file={d.data.file} format="PDF" sm>Скачать</FileStamp>
+      </div>
+    ))}
+  </div>
+</PageLayout>
+
+<script>
+  const bar = document.getElementById('filter')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('.dlist .row')];
+  bar.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest<HTMLElement>('button');
+    if (!button) return;
+    bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === button));
+    rows.forEach((r) => (r.hidden = !!button.dataset.kind && r.dataset.kind !== button.dataset.kind));
+  });
+</script>
+
+<style>
+  .filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+  .filter button{min-height:40px;padding:0 16px;border:1px solid var(--ink);border-radius:2px;background:var(--surface);cursor:pointer;font-size:15px}
+  .filter button.on{background:var(--ink);color:var(--ground)}
+  :global(.no-js) .filter{display:none}
+  .dlist{border-top:1.5px solid var(--ink)}
+  .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .row[hidden]{display:none}
+  h2{margin:0 0 4px}
+  .lp-body .row h2,.row h2{font-size:19px;margin:0 0 4px}
+  h2 a{text-decoration:none}
+  .row span{color:var(--muted);font-size:14px}
+</style>

@@ -1,0 +1,120 @@
+---
+// Две раскрывающиеся панели. Видео пока нет — на его месте фон из v5.
+import Stamp from '../ui/Stamp.astro';
+import { panes } from '../../data/field';
+---
+<section class="field-s" id="pole" aria-label="Завод в поле">
+  <div class="fhead"><h2>Завод в поле</h2></div>
+  <div class="split" id="split">
+    {panes.map((f, i) => (
+      <article class="pane" data-i={i}>
+        <div class="media"><div class={`bg bg${i}`}></div></div>
+        <div class="shade"></div>
+        <span class="ptag"><svg class="ico"><use href="#i-vid" /></svg>{f.photo}</span>
+        <div class="cv">
+          <h3>{f.title}</h3>
+          <p>{f.text}</p>
+          <div class="more">
+            <div>
+              <ul>{f.list.map((x) => <li>{x}</li>)}</ul>
+              <dl>{f.facts.map(([k, v]) => <span><dt>{k}</dt><dd>{v}</dd></span>)}</dl>
+              <Stamp href={f.href} alt>Подробнее: {f.button}</Stamp>
+            </div>
+          </div>
+          <button type="button" class="hint" aria-expanded="false">Подробнее</button>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  const split = document.getElementById('split')!;
+  const panes = [...split.querySelectorAll<HTMLElement>('.pane')];
+  let active = -1;
+  let timer: number | undefined;
+  const set = (i: number) => {
+    active = i;
+    if (i < 0) delete split.dataset.a;
+    else split.dataset.a = String(i);
+    panes.forEach((p, k) => {
+      p.classList.toggle('on', k === i);
+      p.classList.toggle('off', i >= 0 && k !== i);
+      p.querySelector('.media')!.classList.toggle('playing', k === i);
+      p.querySelector('.hint')!.setAttribute('aria-expanded', String(k === i));
+    });
+  };
+  panes.forEach((p, i) => {
+    p.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => set(i), active < 0 ? 120 : 200);
+    });
+    p.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) return;
+      clearTimeout(timer);
+      set(i);
+    });
+    p.addEventListener('focusin', (e) => {
+      if ((e.target as Element).matches('a')) set(i);
+    });
+    p.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') set(-1);
+    });
+  });
+  split.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => set(-1), 500);
+  });
+  new IntersectionObserver((es) => {
+    if (!es[0]?.isIntersecting) set(-1);
+  }, { threshold: 0.15 }).observe(split);
+</script>
+
+<style is:global>
+.field-s{background:#0F1012;color:var(--lt);padding-top:clamp(56px,6vw,104px)}
+.fhead{padding:0 var(--g) 28px}
+.fhead h2{font-size:clamp(28px,2.6vw,42px)}
+.split{display:flex;height:clamp(600px,82svh,820px);overflow:hidden}
+.pane{position:relative;flex:0 0 50%;overflow:hidden;cursor:pointer;transition:flex-basis .7s cubic-bezier(.2,.8,.2,1)}
+.pane+.pane{border-left:1px solid #000}
+.pane:focus-visible{outline-offset:-4px}
+.media{position:absolute;inset:0;overflow:hidden}
+.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.media.playing video[src]{opacity:1}
+.bg{position:absolute;inset:-4%;animation:kb 14s linear infinite alternate;animation-play-state:paused}
+.media.playing .bg{animation-play-state:running}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
+.bg0{background:radial-gradient(ellipse at 30% 70%,rgba(239,129,41,.18),transparent 55%),repeating-linear-gradient(135deg,transparent 0 13px,rgba(255,255,255,.035) 13px 14px),linear-gradient(160deg,#30333A,#121315)}
+.bg1{background:radial-gradient(ellipse at 65% 55%,rgba(255,196,120,.24),transparent 45%),repeating-linear-gradient(45deg,transparent 0 13px,rgba(255,255,255,.035) 13px 14px),linear-gradient(200deg,#36312C,#121315)}
+.shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,11,12,.88),rgba(10,11,12,.2) 60%);transition:background .5s}
+.pane.on .shade{background:linear-gradient(90deg,rgba(10,11,12,.86) 0%,rgba(10,11,12,.55) 38%,rgba(10,11,12,.05) 70%)}
+.ptag{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ltm);background:rgba(15,16,18,.8);padding:4px 8px;border:1px dashed #55575C;border-radius:4px}
+.cv{position:absolute;left:clamp(20px,2.6vw,48px);right:clamp(20px,2.6vw,48px);bottom:clamp(24px,3vw,48px);display:flex;flex-direction:column;gap:12px}
+.cv h3{font-size:clamp(24px,2.2vw,38px)}
+.cv>p{color:#D3D0C9;max-width:46ch}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1),opacity .4s;opacity:0}
+.more>div{overflow:hidden;display:flex;flex-direction:column;gap:16px;max-width:560px}
+.pane.on .more{grid-template-rows:1fr;opacity:1;transition-delay:.25s}
+.more ul{list-style:none;margin:0;padding:0;font-size:15px}
+.more li{padding:7px 0;border-top:1px solid rgba(255,255,255,.14)}
+.more dl{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0;font-size:14px;color:#BDBAB3}
+.more dd{margin:0 0 0 6px;display:inline;font-family:var(--mono);color:var(--tbd)}.more dt{display:inline}
+.more .st{align-self:flex-start}
+.hint{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#fff;align-self:flex-start;border:1px solid rgba(255,255,255,.45);padding:7px 12px;border-radius:20px}
+.hint .ico{width:14px;height:14px;fill:#fff;stroke:none}
+.pane.on .hint{display:none}
+.pane.off .cv>p,.pane.off .more{display:none}
+.pane.off .cv h3{font-size:clamp(18px,1.4vw,22px)}
+.pane.off .hint span{display:none}
+.pane.off .ptag{display:none}
+.split[data-a="0"] .pane[data-i="0"],.split[data-a="1"] .pane[data-i="1"]{flex-basis:80%}
+.split[data-a="0"] .pane[data-i="1"],.split[data-a="1"] .pane[data-i="0"]{flex-basis:20%}
+.pane.off:hover .shade{background:linear-gradient(0deg,rgba(10,11,12,.7),rgba(10,11,12,.05) 60%)}
+@media(max-width:800px){.split{flex-direction:column;height:auto}.pane{flex:none!important;min-height:520px}.pane+.pane{border-left:0;border-top:1px solid #000}.pane.off .cv>p{display:block}.pane.off .cv h3{font-size:24px}.pane.off .hint span{display:inline}}
+.hint{background:none;cursor:pointer;font:inherit;font-size:14px}
+.no-js .more{grid-template-rows:1fr;opacity:1}
+.no-js .split{height:auto;min-height:clamp(600px,82svh,820px)}
+.no-js .hint{display:none}
+</style>

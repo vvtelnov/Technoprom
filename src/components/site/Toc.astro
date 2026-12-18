@@ -1,0 +1,38 @@
+---
+// Оглавление слева. Список строится при сборке, JS только подсвечивает раздел.
+interface Props {
+  items: { id: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+<div class="toc">
+  <nav aria-label="Разделы страницы">
+    {items.map((i) => <a href={`#${i.id}`} data-t={i.id}>{i.label}</a>)}
+  </nav>
+</div>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLElement>('.toc a')];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.dataset.t === en.target.id));
+      });
+    },
+    { rootMargin: '-40% 0px -55% 0px' },
+  );
+  document.querySelectorAll('[data-toc]').forEach((s) => observer.observe(s));
+</script>
+
+<style is:global>
+.toc nav{position:sticky;top:96px;padding:40px 12px 28px 20px;display:flex;flex-direction:column;gap:2px}
+.toc a{display:block;padding:7px 10px;border-radius:4px;text-decoration:none;font-size:15px;color:var(--muted);line-height:1.3}
+.toc a:hover{color:var(--text)}
+.toc a.on{background:var(--sunken);color:var(--text);font-weight:600}
+/* оглавление помещается только на широких экранах */
+.toc{display:none}
+@media(min-width:1280px){
+  .page{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:24px}
+  .toc{display:block;margin-left:calc(var(--g) * -1)}
+}
+</style>

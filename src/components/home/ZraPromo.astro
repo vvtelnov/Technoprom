@@ -1,0 +1,29 @@
+---
+import Stamp from '../ui/Stamp.astro';
+import FileStamp from '../ui/FileStamp.astro';
+import Placeholder from '../ui/Placeholder.astro';
+---
+<section class="zra-s" id="zra-main" data-toc="ЗРА">
+  <div class="zra-t">
+    <h2>Запорно-регулирующая арматура собственного производства</h2>
+    <p>Шаровые краны, задвижки и клапаны для трубопроводов и блочных установок. Изготовим по вашему опросному листу.</p>
+    <div class="acts">
+      <Stamp href="/zra/">Каталог ЗРА</Stamp>
+      <FileStamp format="PDF">Прайс-лист</FileStamp>
+    </div>
+    <div class="zsq"><div>Исполнение под вашу среду</div><div>Своё производство в Оренбурге</div><div>Ремонт своими бригадами</div></div>
+  </div>
+  <Placeholder caption="Фото: шаровые краны крупным планом" class="zra-img" />
+</section>
+
+<style is:global>
+.zra-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:calc(100svh - var(--hh));background:var(--surface);border-top:1px solid var(--line)}
+.zra-t{padding:clamp(48px,6vw,104px) var(--g);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.zra-t h2{font-size:clamp(32px,3.4vw,56px);line-height:1.04}
+.zra-t>p{color:var(--muted);font-size:18px;max-width:44ch}
+.zsq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;max-width:560px}
+.zsq div{aspect-ratio:1;border:1px solid var(--ink);border-radius:4px;padding:14px;display:flex;align-items:flex-end;font-weight:600;font-size:clamp(15px,1.15vw,18px);line-height:1.2;background:var(--ground);transition:border-color .3s,box-shadow .3s}
+.zsq div:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.zra-img{min-height:420px;border-radius:0}
+@media(max-width:900px){.zra-s{grid-template-columns:1fr;min-height:0}.zra-img{order:-1;min-height:300px}}
+</style>

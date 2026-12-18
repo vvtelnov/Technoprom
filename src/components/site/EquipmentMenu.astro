@@ -1,10 +1,12 @@
 ---
 import Stamp from '../ui/Stamp.astro';
-import { products, productUrl } from '../../data/nav';
+import { getProducts, productUrl } from '../../data/content';
+
+const products = await getProducts();
 
 const columns = [
-  { href: '/oborudovanie/', title: 'Установки', items: products.filter((p) => p.direction === 'ust') },
-  { href: '/zra/', title: 'Запорная арматура', items: products.filter((p) => p.direction === 'zra') },
+  { href: '/oborudovanie/', title: 'Установки', items: products.filter((p) => p.data.direction === 'ust') },
+  { href: '/zra/', title: 'Запорная арматура', items: products.filter((p) => p.data.direction === 'zra') },
 ];
 const services = [
   { href: '/egs/', title: 'ЭГС', items: [['Сварка', 'трубопроводы, аппараты'], ['Ремонт', 'арматура, обвязка']] },
@@ -18,7 +20,7 @@ const services = [
         <p class="h"><a href={c.href}>{c.title} <svg class="ico" width="16" height="16"><use href="#i-ar" /></svg></a></p>
         <ul>
           {c.items.map((p) => (
-            <li><a href={productUrl(p)}><b>{p.name}</b><span>{p.fullName}</span></a></li>
+            <li><a href={productUrl(p)}><b>{p.data.name}</b><span>{p.data.fullName}</span></a></li>
           ))}
         </ul>
       </div>

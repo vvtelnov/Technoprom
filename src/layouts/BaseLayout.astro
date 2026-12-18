@@ -27,9 +27,11 @@ interface Props {
   /** Крошки без «Главной»; последний элемент — текущая страница */
   crumbs?: Crumb[];
   noindex?: boolean;
+  /** Дополнительная разметка страницы: Product, NewsArticle */
+  jsonLd?: object;
 }
 
-const { title, description, crumbs = [], noindex = false } = Astro.props;
+const { title, description, crumbs = [], noindex = false, jsonLd: pageData } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 const jsonLd: object[] = [
@@ -49,6 +51,7 @@ const jsonLd: object[] = [
     },
   },
 ];
+if (pageData) jsonLd.push(pageData);
 if (crumbs.length) {
   jsonLd.push({
     '@context': 'https://schema.org',

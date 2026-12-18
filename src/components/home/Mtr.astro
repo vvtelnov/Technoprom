@@ -1,0 +1,43 @@
+---
+import Stamp from '../ui/Stamp.astro';
+import FileStamp from '../ui/FileStamp.astro';
+---
+<section class="sec" id="mtr" data-toc="Установка из ваших МТР">
+  <div class="mtr gridbg">
+    <div style="position:relative">
+      <h2><span>На складе стоят ёмкости и аппараты?</span>Соберём из них мобильную установку</h2>
+      <p>Проверим пригодность ваших материально-технических ресурсов (МТР), спроектируем установку вокруг них и изготовим только недостающие блоки.</p>
+      <div class="acts">
+        <Stamp href="#zapros" data-topic="Перечень МТР для оценки">Прислать перечень МТР</Stamp>
+        <FileStamp format="PDF">Презентация</FileStamp>
+      </div>
+    </div>
+    <div class="mdia" aria-hidden="true">
+      <svg viewBox="0 0 520 300" fill="none" stroke="#ECE9E3" stroke-width="1.4">
+        <text x="10" y="22" fill="#A29E96" stroke="none" font-size="14" font-family="Golos Text, system-ui, sans-serif">Ваш склад</text>
+        <g><rect x="10" y="40" width="130" height="40" rx="20"/><rect x="10" y="96" width="130" height="40" rx="20"/><rect x="10" y="152" width="90" height="74"/><rect x="110" y="152" width="30" height="74"/></g>
+        <path d="M160 133H230" stroke="#EF8129" stroke-width="2.5"/><path d="M222 126l9 7-9 7" stroke="#EF8129" stroke-width="2.5"/>
+        <text x="250" y="22" fill="#A29E96" stroke="none" font-size="14" font-family="Golos Text, system-ui, sans-serif">Мобильная установка</text>
+        <rect x="250" y="34" width="260" height="210" stroke-dasharray="6 4" stroke="#55575C"/>
+        <g><rect x="266" y="52" width="120" height="38" rx="19"/><rect x="266" y="104" width="120" height="38" rx="19"/><rect x="266" y="156" width="80" height="70"/><rect x="356" y="156" width="30" height="70"/></g>
+        <g stroke="#EF8129"><rect x="400" y="52" width="94" height="38"/><rect x="400" y="104" width="94" height="38"/><rect x="400" y="156" width="94" height="70"/></g>
+        <path d="M386 71H400M386 123H400M386 191H400" stroke="#ECE9E3"/>
+        <g stroke="none" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12"><text x="266" y="270" fill="#A29E96">из МТР заказчика</text><text x="400" y="270" fill="#EF8129">наши блоки</text></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+.mtr{position:relative;overflow:hidden;border-radius:8px;background-color:var(--g1);color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,56px);padding:clamp(28px,4vw,64px);border:1px solid #2E3034}
+.mtr::after{content:"";position:absolute;inset:0;border:2px solid var(--acc);border-radius:8px;pointer-events:none;clip-path:polygon(0 0,40% 0,40% 3px,3px 3px,3px 40%,0 40%,0 100%,0 100%,100% 100%,100% 60%,calc(100% - 3px) 60%,calc(100% - 3px) calc(100% - 3px),60% calc(100% - 3px),60% 100%,0 100%)}
+.mtr::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#17181A 0%,rgba(23,24,26,.94) 48%,rgba(23,24,26,.35) 80%,rgba(23,24,26,.2));pointer-events:none}
+.mdia{z-index:1}
+.mtr h2{font-size:clamp(30px,3.2vw,52px);line-height:1.05}
+.mtr h2 span{display:block;color:var(--ltm);font-weight:500;font-size:.62em;margin-bottom:12px;letter-spacing:0}
+.mtr p{color:#CFCCC5;font-size:17px;max-width:46ch;margin-top:18px}
+.mtr .acts{margin-top:28px}
+.mdia{position:relative;display:flex;align-items:center}
+.mdia svg{width:100%;height:auto}
+@media(max-width:900px){.mtr{grid-template-columns:1fr}}
+</style>

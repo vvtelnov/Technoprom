@@ -1,0 +1,176 @@
+---
+// Модальная лента фотографий. Контент — в статическом HTML, JS открывает и фильтрует.
+import { categories, posts } from '../../data/gallery';
+
+const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p.cat === k).length);
+---
+<div class="modal gridbg" id="m-ig" role="dialog" aria-modal="true" aria-label="Фотографии производства">
+  <button type="button" class="igx" data-close aria-label="Закрыть"><svg class="ico"><use href="#i-x" /></svg></button>
+  <div class="igw">
+    <div class="ig">
+      <div class="ig-h">
+        <div class="ava">ТХП</div>
+        <div>
+          <h3>tehnoprom.zavod</h3>
+          <div class="stats"><span><b>{posts.length}</b> публикаций</span><span>Оренбург</span></div>
+          <p>Производство нефтегазового оборудования: цех, сборка, испытания, отгрузки и работы на объектах.</p>
+        </div>
+      </div>
+      <div class="ig-tabs" role="tablist">
+        {Object.entries(categories).map(([k, v]) => (
+          <button type="button" role="tab" data-f={k} aria-selected={k === 'all' ? 'true' : 'false'}>{v}<i>{count(k)}</i></button>
+        ))}
+      </div>
+      <div class="ig-grid">
+        {posts.map((p, i) => (
+          <button type="button" data-g={i} data-cat={p.cat} data-title={p.title} data-text={p.text} data-tag={categories[p.cat as keyof typeof categories]} aria-label={p.title}>
+            <div class="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg>{p.title}</span></div>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="igp" id="igp" hidden>
+      <div class="im">
+        <div class="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg><span data-ig="photo"></span></span></div>
+        <span class="cnt" data-ig="count"></span>
+        <button type="button" class="ia l" data-nv="-1" aria-label="Предыдущий пост"><svg class="ico"><use href="#i-al" /></svg></button>
+        <button type="button" class="ia r" data-nv="1" aria-label="Следующий пост"><svg class="ico"><use href="#i-ar" /></svg></button>
+      </div>
+      <div class="igp-t">
+        <div class="ah"><span class="ava">ТХП</span>tehnoprom.zavod<button type="button" class="xp" data-xp aria-label="Закрыть пост"><svg class="ico"><use href="#i-x" /></svg></button></div>
+        <div class="tx"><span class="tg" data-ig="tag"></span><b data-ig="title"></b><p data-ig="text"></p><time class="tbd">дата появится позже</time></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('m-ig')!;
+  const panel = document.getElementById('igp')!;
+  const items = [...modal.querySelectorAll<HTMLElement>('[data-g]')];
+  const tabs = [...modal.querySelectorAll<HTMLElement>('[data-f]')];
+  let filter = 'all';
+  let current = -1;
+  let lastFocus: HTMLElement | null = null;
+
+  const visible = () => items.filter((el) => !el.hidden);
+  const closePost = () => {
+    current = -1;
+    panel.hidden = true;
+    items.forEach((el) => el.classList.remove('on'));
+  };
+  const openPost = (el: HTMLElement) => {
+    const list = visible();
+    current = items.indexOf(el);
+    items.forEach((x) => x.classList.toggle('on', x === el));
+    const set = (key: string, value: string) => (panel.querySelector(`[data-ig="${key}"]`)!.textContent = value);
+    set('photo', `Фото: ${el.dataset.title}`);
+    set('title', el.dataset.title!);
+    set('text', el.dataset.text!);
+    set('tag', el.dataset.tag!);
+    set('count', `${list.indexOf(el) + 1} / ${list.length}`);
+    panel.hidden = false;
+  };
+  const step = (d: number) => {
+    const list = visible();
+    const k = list.indexOf(items[current]!);
+    openPost(list[(k + d + list.length) % list.length]!);
+  };
+  const close = () => {
+    modal.classList.remove('open');
+    closePost();
+    document.body.style.overflow = '';
+    lastFocus?.focus();
+  };
+
+  document.getElementById('galbtn')?.addEventListener('click', () => {
+    lastFocus = document.activeElement as HTMLElement;
+    closePost();
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    modal.querySelector<HTMLElement>('.igx')!.focus();
+  });
+
+  modal.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const tab = t.closest<HTMLElement>('[data-f]');
+    if (tab) {
+      filter = tab.dataset.f!;
+      tabs.forEach((b) => b.setAttribute('aria-selected', String(b === tab)));
+      items.forEach((el) => (el.hidden = filter !== 'all' && el.dataset.cat !== filter));
+      if (current >= 0 && items[current]!.hidden) closePost();
+      return;
+    }
+    const post = t.closest<HTMLElement>('[data-g]');
+    if (post) return openPost(post);
+    const arrow = t.closest<HTMLElement>('[data-nv]');
+    if (arrow) return step(Number(arrow.dataset.nv));
+    if (t.closest('[data-xp]')) return closePost();
+    if (t.closest('[data-close]') || !t.closest('.ig,.igp')) close();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') current >= 0 ? closePost() : close();
+    if (current >= 0 && e.key === 'ArrowRight') step(1);
+    if (current >= 0 && e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'Tab') {
+      const f = [...modal.querySelectorAll('button')].filter((b) => b.offsetParent);
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    }
+  });
+</script>
+
+<style is:global>
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+.modal{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,40px)}
+.modal.open{display:flex;animation:pop .24s ease-out}
+.igx{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:4px;border:1px solid #55575C;background:rgba(23,24,26,.9);color:#fff;cursor:pointer;display:grid;place-items:center;z-index:3}
+.modal#m-ig{justify-content:flex-start;align-items:stretch}
+.igw{display:flex;gap:clamp(16px,2vw,32px);align-items:center;width:100%;min-height:0}
+.ig{flex:0 0 min(940px,48vw);align-self:stretch;overflow:auto;background:var(--surface);border-radius:8px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.ig-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center;padding:clamp(20px,3vw,40px) clamp(20px,3vw,48px) clamp(16px,2vw,28px)}
+.ava{width:clamp(72px,9vw,120px);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--g1);color:#fff;font:700 clamp(16px,1.6vw,22px) var(--sans);letter-spacing:.04em;flex:none}
+.ig-h h3{font-size:22px}
+.ig-h .stats{display:flex;gap:24px;margin:8px 0;font-size:15px}.ig-h .stats b{font-weight:600}
+.ig-h p{font-size:15px;color:var(--muted);max-width:52ch}
+.ig-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:0 clamp(14px,2.4vw,36px);border-top:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
+.ig-tabs button{all:unset;cursor:pointer;padding:14px 2px 13px;border-top:2px solid transparent;margin-top:-1px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ig-tabs button i{font-style:normal;font:500 12px var(--mono);margin-left:6px;opacity:.7}
+.ig-tabs button[aria-selected=true]{color:var(--text);border-top-color:var(--text)}
+.ig-tabs button:focus-visible{outline:2px solid var(--acci)}
+.ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px}
+.ig-grid button{all:unset;cursor:pointer;aspect-ratio:1;position:relative}
+.ig-grid button .ph{position:absolute;inset:0;border-radius:0}
+.ig-grid button::after{content:"";position:absolute;inset:0;background:rgba(23,24,26,0);transition:background .2s}
+.ig-grid button:hover::after{background:rgba(23,24,26,.22)}
+.ig-grid button.on::after{background:rgba(23,24,26,.18);box-shadow:inset 0 0 0 3px var(--acc)}
+.ig-grid button:focus-visible{outline:2px solid var(--acci);outline-offset:-2px}
+.igp{flex:1 1 auto;max-width:1100px;max-height:min(82vh,760px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);background:var(--surface);border-radius:8px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6);animation:pop .22s ease-out}
+.igp[hidden]{display:none}
+.igp .im{position:relative;min-height:min(70vh,640px)}
+.igp .im .ph{position:absolute;inset:0;border-radius:0}
+.igp .ia{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:rgba(255,255,255,.92);cursor:pointer;display:grid;place-items:center;z-index:2;transition:background .15s}
+.igp .ia:hover{background:var(--ink);color:#fff}
+.igp .ia.l{left:14px}.igp .ia.r{right:14px}
+.igp .cnt{position:absolute;top:14px;left:14px;font:500 13px var(--mono);background:rgba(23,24,26,.75);color:#fff;padding:3px 8px;border-radius:4px;z-index:2}
+.igp-t{display:flex;flex-direction:column;min-height:0}
+.igp-t .ah{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.igp-t .ah .ava{width:36px;font-size:11px}
+.igp-t .ah .xp{margin-left:auto;width:40px;height:40px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.igp-t .ah .xp:hover{color:var(--ink)}
+.igp-t .tx{padding:18px;font-size:15px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:auto}
+.igp-t .tg{align-self:flex-start;font-size:13px;font-weight:500;color:var(--acci);border:1px solid var(--acci);border-radius:4px;padding:2px 8px}
+.igp-t time{font:500 13px var(--mono);color:var(--tbd)}
+@media(max-width:1000px){.ig{flex-basis:100%}.igp{position:fixed;inset:12px;max-width:none;max-height:none;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;z-index:4}.igp .im{min-height:0}.ig-grid{gap:2px;padding:2px}}
+.ig-grid button[hidden]{display:none}
+.modal.gridbg{background-color:rgba(23,24,26,.96)}
+</style>

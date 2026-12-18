@@ -1,0 +1,80 @@
+---
+// Шаблон направления: каталог (установки, ЗРА) или услуги (ЭГС, нефтесервис)
+import { getEntry } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import ProductCard from '../ui/ProductCard.astro';
+import Placeholder from '../ui/Placeholder.astro';
+import Stamp from '../ui/Stamp.astro';
+import { getProducts } from '../../data/content';
+
+interface Props {
+  id: 'ustanovki' | 'zra' | 'egs' | 'neftservis';
+}
+const { id } = Astro.props;
+const d = (await getEntry('directions', id))!.data;
+const catalog = id === 'ustanovki' ? 'ust' : id === 'zra' ? 'zra' : null;
+const list = catalog ? (await getProducts()).filter((p) => p.data.direction === catalog) : [];
+const groups = [...new Set(list.map((p) => p.data.group ?? ''))];
+const groupTitle = (g: string) => g || (id === 'zra' ? 'Каталог арматуры' : 'Установки');
+const flow = [
+  ['Продукция скважин', 'нефть, газ, вода, примеси'],
+  ['Сепарация', 'газ — на факел или в сеть'],
+  ['Нагрев и обезвоживание', 'вода — на утилизацию'],
+  ['Учёт', 'количество и качество'],
+  ['Налив', 'в автоцистерны'],
+  ['Товарная нефть', ''],
+];
+const cta = catalog
+  ? 'Нет нужного исполнения? Изготовим по вашему ТЗ'
+  : id === 'egs'
+    ? 'Опишите работы — подберём бригаду и сроки'
+    : 'Опишите задачу — подберём установку и бригаду';
+---
+<PageLayout title={d.seoTitle} description={d.description} h1={d.h1} lead={d.lead} crumbs={[{ name: d.title, href: d.url }]}>
+  <div class="acts" slot="actions">
+    <Stamp href="#zapros" data-topic={d.title}>Отправить ТЗ</Stamp>
+    {catalog && <Stamp href="/oprosnye-listy/" alt cell="DOCX">Опросные листы</Stamp>}
+  </div>
+  <div class="lp-facts" slot="aside">{d.facts.map((x) => <div>{x}</div>)}</div>
+
+  {catalog ? (
+    <>
+      {id === 'ustanovki' && (
+        <>
+          <h2>Как работает установка подготовки нефти</h2>
+          <ol class="flow">
+            {flow.map(([t, s]) => <li><span>{t}{s && <small>{s}</small>}</span></li>)}
+          </ol>
+        </>
+      )}
+      {groups.map((g) => (
+        <>
+          <h2>{groupTitle(g)}</h2>
+          <div class="pgrid catalog">
+            {list.filter((p) => (p.data.group ?? '') === g).map((p) => <ProductCard product={p} />)}
+          </div>
+        </>
+      ))}
+    </>
+  ) : (
+    <>
+      <div class="svc">
+        <div>
+          <h2>Что делаем</h2>
+          <ul>{d.services?.map((s, i) => <li><b>{String(i + 1).padStart(2, '0')}</b>{s}</li>)}</ul>
+        </div>
+        <Placeholder caption={d.photoCaption ?? 'Фото'} />
+      </div>
+      <h2>Как работаем</h2>
+      <ol class="steps">{d.steps?.map((s) => <li>{s}</li>)}</ol>
+    </>
+  )}
+  <div class="lp-cta">
+    <h3>{cta}</h3>
+    <Stamp href="#zapros" data-topic={cta}>Отправить ТЗ</Stamp>
+  </div>
+</PageLayout>
+
+<style>
+  .catalog{margin-bottom:clamp(40px,5vw,72px)}
+</style>

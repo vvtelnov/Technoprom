@@ -1,0 +1,45 @@
+---
+import NewsCard from '../ui/NewsCard.astro';
+import { getNews } from '../../data/content';
+
+const news = await getNews();
+---
+<section class="sec" id="novosti" data-toc="В работе">
+  <div class="nhead">
+    <div class="sh"><h2>В работе сейчас</h2></div>
+    <div class="narr">
+      <button type="button" id="nprev" aria-label="Предыдущие"><svg class="ico"><use href="#i-al" /></svg></button>
+      <button type="button" id="nnext" aria-label="Следующие"><svg class="ico"><use href="#i-ar" /></svg></button>
+    </div>
+  </div>
+  <div class="ntrack" id="ntrack" tabindex="0" aria-label="Новости производства">
+    {news.map((n) => <NewsCard news={n} />)}
+  </div>
+  <p class="more-link"><a class="lnk" href="/novosti/">Все новости</a></p>
+</section>
+
+<script>
+  const track = document.getElementById('ntrack')!;
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const step = (d: number) => {
+    const card = track.querySelector<HTMLElement>('.post');
+    if (card) track.scrollBy({ left: d * (card.offsetWidth + 20), behavior: smooth });
+  };
+  document.getElementById('nprev')!.addEventListener('click', () => step(-1));
+  document.getElementById('nnext')!.addEventListener('click', () => step(1));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
+  });
+</script>
+
+<style is:global>
+.nhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:clamp(24px,3vw,40px)}
+.nhead .sh{margin:0;flex:1}
+.narr{display:flex;gap:8px;flex:none}
+.narr button{width:46px;height:46px;border:1px solid var(--ink);background:var(--surface);border-radius:2px;cursor:pointer;display:grid;place-items:center}
+.narr button:hover{background:var(--ink);color:var(--ground)}
+.ntrack{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;padding:14px 12px 24px;margin:-14px -12px 0;scrollbar-width:none}
+.ntrack::-webkit-scrollbar{display:none}
+.no-js .narr{display:none}
+</style>

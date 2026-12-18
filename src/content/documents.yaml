@@ -1,0 +1,31 @@
+# Документы. Номер, срок и кем выдан добавлять только по настоящим документам.
+# file: путь к PDF в public/, например /files/deklaraciya-ru-d-ru-xxxx.pdf
+- id: "attestaciya-tehnologij-svarki"
+  order: 1
+  title: "Аттестация технологий сварки"
+  kind: "Аттестация"
+  issuer: "НАКС"
+  published: true
+- id: "svidetelstvo-laboratorii-nk"
+  order: 2
+  title: "Свидетельство лаборатории НК"
+  kind: "Свидетельство"
+  published: true
+- id: "deklaracii-na-ustanovki"
+  order: 3
+  title: "Декларации соответствия на установки"
+  kind: "Декларация"
+  regulation: "ТР ТС 032/2013"
+  published: true
+- id: "dokumenty-na-zra"
+  order: 4
+  title: "Документы на ЗРА"
+  kind: "Декларация"
+  regulation: "ТР ТС 010/2011"
+  published: true
+- id: "sertifikat-sistemy-kachestva"
+  order: 5
+  title: "Сертификат системы качества"
+  kind: "Сертификат"
+  regulation: "ГОСТ Р ИСО 9001"
+  published: true

@@ -1,0 +1,120 @@
+---
+// Объёмная карта (WebGL-сфера), которую можно вращать. Текстура запечена scripts/bake-map.ts.
+// Без WebGL и без JS остаются картинка карты и список объектов.
+import FileStamp from '../ui/FileStamp.astro';
+import { getProjects, getProducts, productUrl } from '../../data/content';
+import { factory, labels } from '../../data/map';
+import texture from '../../assets/map-texture.webp';
+
+const projects = await getProjects();
+const products = await getProducts();
+const link = (id: string) => productUrl(products.find((p) => p.id === id)!);
+const tbd = (v: string) => /0{2}/.test(v);
+---
+<section class="proj-s dk" id="proekty" aria-label="Выполненные проекты">
+  <div class="map" id="map" role="application" tabindex="0" aria-label="Карта объектов: тяните мышью или нажимайте стрелки, чтобы вращать" data-texture={texture.src}>
+    <img class="mstatic" src={texture.src} width={texture.width} height={texture.height} alt="Карта России и Казахстана" loading="lazy" />
+    <canvas id="mcv"></canvas>
+    <div class="lbls">
+      {labels.map(([name, lon, lat, nature]) => <span class:list={['cl', 'hid', { mt: nature }]} data-lon={lon} data-lat={lat}>{name}</span>)}
+    </div>
+    <div class="pins">
+      {projects.map((p, i) => (
+        <button type="button" class="pin hid" data-i={i} data-lon={p.data.coords[0]} data-lat={p.data.coords[1]} aria-label={`${p.data.place}: ${p.data.title}`}>
+          <i></i><em>{p.data.place}</em>
+        </button>
+      ))}
+      <span class="pin base hid" data-lon={factory.coords[0]} data-lat={factory.coords[1]}><i></i><em>{factory.name}</em></span>
+    </div>
+  </div>
+  <div class="ptitle"><h2>Выполненные проекты</h2></div>
+  <div class="mctl"><button type="button" id="zin" aria-label="Приблизить">+</button><button type="button" id="zout" aria-label="Отдалить">−</button></div>
+  <span class="mhint">Тяните карту, чтобы вращать; масштаб — кнопками или Ctrl + колесо</span>
+  <aside class="pcard" id="pcard" aria-live="polite">
+    {projects.map((p, i) => (
+      <div class:list={['pcase', { on: i === 0 }]} data-case={i}>
+        <div class="ph dk"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg>Фото объекта</span></div>
+        <div class="pc-b">
+          {!p.data.published && <span class="sample">Пример, не настоящий объект</span>}
+          <h3>{p.data.title}</h3>
+          <p class="reg"><svg class="ico"><use href="#i-pin" /></svg>{p.data.place}, {p.data.region}</p>
+          <dl>
+            <dt>Задача</dt><dd>{p.data.task}</dd>
+            <dt>Поставка</dt><dd>{p.data.supply}</dd>
+            <dt>Срок</dt><dd class:list={{ 'tbd mono': tbd(p.data.term) }}>{p.data.term}</dd>
+            <dt>Год</dt><dd class:list={{ 'tbd mono': tbd(p.data.year) }}>{p.data.year}</dd>
+          </dl>
+          <div class="lk">
+            <a class="lnk" href={link(p.data.product.id)}>Страница установки</a>
+            {p.data.published && <a class="lnk" href={`/proekty/${p.id}/`}>Подробнее об объекте</a>}
+          </div>
+          <FileStamp format="PDF" sm>Отзыв заказчика</FileStamp>
+        </div>
+      </div>
+    ))}
+    <div class="pc-nav">
+      <span id="pcount">1 / {projects.length}</span>
+      <button type="button" data-cn="-1" aria-label="Предыдущий объект"><svg class="ico"><use href="#i-al" /></svg></button>
+      <button type="button" data-cn="1" aria-label="Следующий объект"><svg class="ico"><use href="#i-ar" /></svg></button>
+    </div>
+  </aside>
+</section>
+
+<script>
+  import '../../scripts/map';
+</script>
+
+<style is:global>
+.proj-s{position:relative;height:calc(100svh - var(--hh));min-height:620px;background:#07090C;color:var(--lt);overflow:hidden}
+.map{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none}
+.map.drag{cursor:grabbing}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lbls,.pins{position:absolute;inset:0;pointer-events:none}
+.cl{position:absolute;transform:translate(-3px,-50%);display:flex;align-items:center;gap:6px;font-size:12.5px;color:#7F8794;white-space:nowrap;letter-spacing:.01em}
+.cl::before{content:"";width:4px;height:4px;border-radius:50%;background:#6B7380}
+.cl.mt{color:#8C8471;font-style:italic;font-size:13px}.cl.mt::before{display:none}
+.cl.hid,.pin.hid{display:none}
+.pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}
+.pin i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(239,129,41,.22),0 3px 8px rgba(0,0,0,.6);transition:transform .2s}
+.pin i::after{content:"";width:7px;height:7px;border-radius:50%;background:#1a1205}
+.pin.base i{background:#ECE9E3;box-shadow:0 0 0 4px rgba(236,233,227,.16),0 3px 8px rgba(0,0,0,.6)}
+.pin.on i{transform:scale(1.35)}
+.pin em{position:absolute;left:20px;top:-4px;font-style:normal;font-size:13px;font-weight:600;color:#fff;background:rgba(7,9,12,.8);padding:2px 7px;border-radius:4px;white-space:nowrap;display:none}
+.pin.on em,.pin.base em{display:block}
+.ptitle{position:absolute;left:var(--g);top:clamp(28px,4vh,48px);pointer-events:none}
+.ptitle h2{font-size:clamp(28px,2.6vw,42px);color:#fff}
+.mctl{position:absolute;left:var(--g);bottom:28px;display:flex;flex-direction:column;gap:4px;z-index:3}
+.mctl button{width:44px;height:44px;border:1px solid #3a3d43;background:rgba(15,17,20,.88);color:#fff;font:500 20px/1 var(--sans);cursor:pointer;border-radius:4px}
+.mctl button:hover{border-color:#8C8881}
+.mhint{position:absolute;left:calc(var(--g) + 58px);bottom:32px;font-size:13px;color:#6E7682;pointer-events:none}
+.pcard{position:absolute;right:var(--g);top:clamp(28px,4vh,48px);bottom:28px;width:min(420px,34vw);background:rgba(23,24,26,.94);border:1px solid #2E3034;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;z-index:3}
+.pcard .ph{flex:none;aspect-ratio:16/10}
+.pc-b{padding:22px;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1}
+.pc-b h3{font-size:22px;color:#fff}
+.pc-b .reg{display:flex;gap:6px;align-items:center;color:var(--ltm);font-size:14px}
+.pc-b dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.pc-b dt{color:var(--ltm)}.pc-b dd{margin:0}
+.pc-b .lk{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.pc-b .lk a{color:#F5A15C}
+.pc-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid #2E3034}
+.pc-nav span{font:500 14px var(--mono);color:var(--ltm);margin-right:auto}
+.pc-nav button{width:44px;height:44px;border:1px solid #55575C;background:transparent;color:#fff;border-radius:4px;cursor:pointer;display:grid;place-items:center}
+.pc-nav button:hover{background:var(--lt);color:var(--g1)}
+@media(max-width:900px){.proj-s{height:auto;min-height:0;display:flex;flex-direction:column}.map{position:relative;height:70svh;inset:auto}.pcard{position:relative;right:auto;top:auto;bottom:auto;width:auto;margin:0;border-radius:0;border-left:0;border-right:0}.ptitle{top:20px}.mctl{bottom:auto;top:84px}.mhint{display:none}}
+.pcase{display:none;flex-direction:column;flex:1;min-height:0}
+.pcase.on{display:flex}
+.pc-b .lk a{color:#F5A15C}
+.sample{align-self:flex-start;font-size:13px;color:var(--acc);border:1px dashed var(--acc);border-radius:4px;padding:1px 8px}
+.pin.base{pointer-events:none}
+/* картинка видна, пока не заработал WebGL */
+.mstatic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:35% 50%}
+.map canvas{visibility:hidden}
+.map.ready canvas{visibility:visible}
+.map.ready .mstatic{display:none}
+.no-js .proj-s{height:auto}
+.no-js .map{position:relative;height:60svh}
+.no-js .pcard{position:static;width:auto;margin:14px var(--g);overflow:visible}
+.no-js .pcase{display:flex}
+.no-js .ptitle{top:20px}
+.no-js .mctl,.no-js .mhint,.no-js .pc-nav{display:none}
+</style>

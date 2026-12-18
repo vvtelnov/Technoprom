@@ -1,0 +1,102 @@
+---
+import { getEntries } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import Placeholder from '../ui/Placeholder.astro';
+import ProductCard from '../ui/ProductCard.astro';
+import Stamp from '../ui/Stamp.astro';
+import FileStamp from '../ui/FileStamp.astro';
+import { getProducts, productUrl, documentUrl, type Product } from '../../data/content';
+import { site } from '../../data/site';
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const p = product.data;
+const zra = p.direction === 'zra';
+const url = productUrl(product);
+const docs = await getEntries(p.documents);
+const others = (await getProducts()).filter((q) => q.data.direction === p.direction && q.id !== product.id).slice(0, 3);
+
+// Шаблон из CLAUDE.md §7; если не помещается в ~60 знаков — название без расшифровки
+const long = `${p.name} — ${p.fullName.toLowerCase()} | Технопром, Оренбург`;
+const title = long.length <= 90 ? long : `${p.name} | Технопром, Оренбург`;
+const full = `${p.name}: ${p.fullName.toLowerCase()}. ${p.purpose}`;
+const description = full.length <= 160 ? full : `${full.slice(0, 157).replace(/\s+\S*$/, '')}…`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.name,
+  description: full,
+  sku: p.code,
+  url: new URL(url, Astro.site).href,
+  manufacturer: { '@type': 'Organization', name: site.legalName },
+};
+---
+<PageLayout
+  title={title}
+  description={description}
+  h1={p.name}
+  lead={p.fullName}
+  code={p.code}
+  jsonLd={jsonLd}
+  crumbs={[
+    zra ? { name: 'Запорная арматура', href: '/zra/' } : { name: 'Установки', href: '/oborudovanie/' },
+    { name: p.name, href: url },
+  ]}
+>
+  <div class="pv-in">
+    <Placeholder caption={`Фото: ${p.name}`} />
+    <div>
+      <p class="purpose">{p.purpose}</p>
+      <table class="spec">
+        <thead><tr><th colspan="2">Технические характеристики</th></tr></thead>
+        <tbody>
+          {[...p.keySpecs, ...p.specs].map((r) => <tr><td>{r.label}</td><td class:list={{ tbd: r.tbd }}>{r.value}</td></tr>)}
+        </tbody>
+      </table>
+      <div class="pdocs">
+        <Stamp href="#zapros" data-topic={`ТЗ на ${p.name}`}>Отправить ТЗ на {p.name}</Stamp>
+        <FileStamp file={p.datasheet} format="PDF">Технический лист</FileStamp>
+        <FileStamp file={p.questionnaire} format="DOCX">Опросный лист</FileStamp>
+        <FileStamp file={p.drawing} format="PDF">Чертёж общего вида</FileStamp>
+        <Stamp alt icon="link" data-copy={new URL(url, Astro.site).href} data-copy-message="Ссылка на изделие скопирована">Скопировать ссылку</Stamp>
+      </div>
+    </div>
+  </div>
+  <div class="pv-list">
+    <div><h2>Состав поставки</h2><ul>{p.supply.map((x) => <li>{x}</li>)}</ul></div>
+    <div><h2>Исполнения</h2><ul>{p.variants.map((x) => <li>{x}</li>)}</ul></div>
+  </div>
+  {docs.length > 0 && (
+    <div class="pdoclist">
+      <h2>Документы</h2>
+      <ul>{docs.map((d) => <li><a class="lnk" href={documentUrl(d)}>{d.data.title}</a>{d.data.regulation && ` — ${d.data.regulation}`}</li>)}</ul>
+    </div>
+  )}
+  <h2 class="others">Другое оборудование</h2>
+  <div class="pgrid">{others.map((q) => <ProductCard product={q} />)}</div>
+</PageLayout>
+
+<style is:global>
+.pv-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,3vw,56px);align-items:start}
+.pv-in>.ph{aspect-ratio:4/3;border-radius:8px}
+.spec{width:100%;border-collapse:collapse;font-size:15px}
+.spec th{text-align:left;font-size:14px;color:var(--muted);font-weight:600;padding:16px 0 8px;border-bottom:1.5px solid var(--ink)}
+.spec td{border-bottom:1px solid var(--line);padding:9px 0;vertical-align:top}
+.spec td+td{text-align:right;font-family:var(--mono);white-space:nowrap;padding-left:12px}
+.pdocs{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.pdocs .st{width:100%}.pdocs .st>span{justify-content:flex-start}
+.pv-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:clamp(40px,5vw,64px)}
+.pv-list h3{font-size:18px;margin-bottom:10px}
+.pv-list ul{margin:0;padding-left:20px;font-size:16px}
+.pv-list li{padding:3px 0}
+@media(max-width:900px){.pv-in,.pv-list{grid-template-columns:1fr}}
+.purpose{font-size:18px}
+.pv-list h2{font-size:18px;margin-bottom:10px}
+.lp-body .pdoclist h2{font-size:18px;margin:32px 0 10px}
+.pdoclist ul{margin:0;padding-left:20px}
+.lp-body h2.others{margin-top:clamp(48px,5vw,80px)}
+.lp-body .pv-list h2{font-size:18px;margin-bottom:10px}
+</style>

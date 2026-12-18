@@ -1,0 +1,43 @@
+# ПРИМЕРЫ из прототипа: published: false. Заменить настоящими объектами.
+- id: "surgut-mbsnu"
+  order: 1
+  title: "Объект 1: МБСНУ для освоения куста"
+  place: "Сургут"
+  region: "ХМАО — Югра"
+  coords:
+    - 73.4
+    - 61.25
+  task: "освоить куст без стационарной инфраструктуры"
+  supply: "МБСНУ, монтаж, пусконаладка"
+  term: "00 недель"
+  year: "0000"
+  product: "mbsnu"
+  published: false
+- id: "novyj-urengoj-pkios"
+  order: 2
+  title: "Объект 2: ПКИОС, исследование скважин"
+  place: "Новый Уренгой"
+  region: "ЯНАО"
+  coords:
+    - 76.68
+    - 66.08
+  task: "исследование и вывод скважин на режим"
+  supply: "ПКИОС с операторами"
+  term: "00 недель"
+  year: "0000"
+  product: "pkios"
+  published: false
+- id: "aksaj-mupn"
+  order: 3
+  title: "Объект 3: МУПН с обслуживанием"
+  place: "Аксай"
+  region: "Западный Казахстан"
+  coords:
+    - 53.03
+    - 51.17
+  task: "получить товарную нефть на удалённом месторождении"
+  supply: "МУПН, налив, операторское обслуживание"
+  term: "00 недель"
+  year: "0000"
+  product: "mupn"
+  published: false

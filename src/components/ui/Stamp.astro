@@ -1,11 +1,19 @@
 ---
+// Кнопка «штамп»: текст + ячейка со стрелкой, иконкой или форматом файла
 interface Props {
-  href: string;
+  href?: string;
   alt?: boolean;
+  sm?: boolean;
+  /** Текст в ячейке (PDF, DOCX); без него — стрелка */
+  cell?: string;
+  icon?: string;
+  class?: string;
+  [attr: string]: unknown;
 }
-const { href, alt = false } = Astro.props;
+const { href, alt, sm, cell, icon = 'ar', class: cls, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
 ---
-<a class:list={['st', 'b', { alt }]} href={href}>
+<Tag class:list={['st', 'b', { alt, sm }, cls]} href={href} type={href ? undefined : 'button'} {...rest}>
   <span><slot /></span>
-  <i><svg class="ico" width="16" height="16"><use href="#i-ar" /></svg></i>
-</a>
+  <i>{cell ?? <svg class="ico" width="16" height="16"><use href={`#i-${icon}`} /></svg>}</i>
+</Tag>

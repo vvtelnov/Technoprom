@@ -1,0 +1,124 @@
+---
+// Блок «Продукция». Вместо картинки пока заглушка: заранее отрендеренное изображение
+// передаётся в Placeholder через src. 3D на сайт не добавляем.
+import Placeholder from '../ui/Placeholder.astro';
+import Stamp from '../ui/Stamp.astro';
+import { positions, zones } from '../../data/scene';
+---
+<section class="sc-s" id="produkciya" data-toc="Продукция" aria-label="Продукция: куст, мобильная установка, налив">
+  <header class="sc-hd">
+    <div class="sh"><h2>Продукция</h2></div>
+    <p>От куста до налива: мобильная установка Технопрома и оборудование, из которого она собрана. Нажмите на номер позиции, чтобы узнать об изделии.</p>
+    <Stamp href="/oborudovanie/" alt>Каталог установок</Stamp>
+  </header>
+  <div class="sc">
+    <div class="sc-vp">
+      <div class="sc-cv">
+        <Placeholder caption="Изображение: куст скважин, мобильная установка на раме, факел, налив" class="sc-img" />
+        {zones.map(([name, x, y]) => <span class="sc-zn" style={`left:${x}%;top:${y}%`}>{name}</span>)}
+        {positions.map((p, i) => (
+          <button type="button" class="sc-pt" data-i={i} style={`left:${p.at[0]}%;top:${p.at[1]}%`} aria-label={`Позиция ${i + 1}: ${p.name}`}>
+            {i + 1}<b>{p.name}</b>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="sc-cards" aria-live="polite">
+      {positions.map((p, i) => (
+        <aside class="sc-cd" data-card={i}>
+          <div class="hdr2">
+            <span class="pos">Поз. {String(i + 1).padStart(2, '0')}</span><span class="k">{p.group}</span>
+            <button type="button" class="x" data-scx aria-label="Закрыть"><svg class="ico"><use href="#i-x" /></svg></button>
+          </div>
+          <div class="bd">
+            <h3>{p.name}</h3>
+            <p>{p.role}</p>
+            <ul>{p.points.map((x) => <li>{x}</li>)}</ul>
+            <div class="sc-nav">
+              <Stamp href={p.href}>{p.href.split('/').length > 3 ? 'Страница изделия' : 'В каталог'}</Stamp>
+              <div class="sc-pn">
+                <button type="button" data-scn="-1" aria-label="Предыдущая позиция"><svg class="ico"><use href="#i-al" /></svg></button>
+                <button type="button" data-scn="1" aria-label="Следующая позиция"><svg class="ico"><use href="#i-ar" /></svg></button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.getElementById('produkciya')!;
+  const points = [...root.querySelectorAll<HTMLElement>('.sc-pt')];
+  const cards = [...root.querySelectorAll<HTMLElement>('.sc-cd')];
+  let current = -1;
+  const show = (i: number) => {
+    current = i < 0 ? -1 : i % points.length;
+    points.forEach((el, k) => el.classList.toggle('on', k === current));
+    cards.forEach((el, k) => el.classList.toggle('on', k === current));
+  };
+  const step = (d: number) => show((current + d + points.length) % points.length);
+
+  root.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const point = t.closest<HTMLElement>('.sc-pt');
+    if (point) show(Number(point.dataset.i) === current ? -1 : Number(point.dataset.i));
+    if (t.closest('[data-scx]')) show(-1);
+    const arrow = t.closest<HTMLElement>('[data-scn]');
+    if (arrow) {
+      step(Number(arrow.dataset.scn));
+      cards[current]?.querySelector<HTMLElement>(`[data-scn="${arrow.dataset.scn}"]`)?.focus();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (current < 0) return;
+    if (e.key === 'Escape') show(-1);
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
+  });
+</script>
+
+<style is:global>
+.sc-s{background:var(--ground);padding-top:clamp(56px,6vw,104px)}
+.sc-hd{padding:0 var(--g);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 40px;align-items:end}
+.sc-hd .sh{grid-column:1/-1;margin-bottom:6px}
+.sc-hd p{color:var(--muted);max-width:60ch;font-size:17px}
+.sc{position:relative;background:var(--ground)}
+.sc-vp{overflow-x:auto;scrollbar-width:thin}
+.sc-cv{position:relative;min-width:960px;aspect-ratio:3200/1350}
+.sc-img{position:absolute;inset:0}
+.sc-pt{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;z-index:2;font:500 12px/1 var(--mono);box-shadow:0 2px 6px rgba(23,24,26,.18);transition:transform .15s cubic-bezier(.2,.8,.2,1),background-color .15s,color .15s}
+.sc-pt::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px dashed rgba(55,52,49,.45);opacity:0;transition:opacity .15s}
+.sc-pt:hover::before,.sc-pt.on::before{opacity:1}
+.sc-pt:hover{transform:translate(-50%,-50%) scale(1.1)}
+.sc-pt.on{background:var(--acc);color:var(--onacc);transform:translate(-50%,-50%) scale(1.15)}
+.sc-pt b{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);white-space:nowrap;font:500 14px/1.2 var(--sans);background:var(--ink);color:#fff;padding:6px 10px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .15s}
+.sc-pt:hover b,.sc-pt:focus-visible b{opacity:1}
+.sc-pt.on b{opacity:0}
+.sc-zn{position:absolute;transform:translate(-50%,-50%);font:500 13px/1.2 var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--ink);padding:4px 9px;border-radius:2px;pointer-events:none;white-space:nowrap}
+.sc-cd{position:absolute;z-index:5;top:clamp(12px,1.6vw,24px);right:var(--g);width:min(400px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(23,24,26,.12),0 1px 3px rgba(23,24,26,.08);animation:scin .22s cubic-bezier(.2,.8,.2,1)}
+.sc-cd[hidden]{display:none}
+@keyframes scin{from{opacity:0;transform:translateY(6px)}}
+.sc-cd .hdr2{display:flex;align-items:center;gap:10px;padding:12px 8px 12px 20px;border-bottom:1px solid var(--line)}
+.sc-cd .pos{font:500 13px var(--mono);color:var(--muted)}
+.sc-cd .k{font-size:13px;font-weight:500;color:var(--acci);border:1px solid var(--acci);border-radius:4px;padding:1px 8px}
+.sc-cd .x{margin-left:auto;width:40px;height:40px;border:0;background:none;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+.sc-cd .x:hover{color:var(--ink)}
+.sc-cd .bd{padding:18px 20px 20px}
+.sc-cd h3{font-size:22px;margin-bottom:10px}
+.sc-cd ul{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.sc-cd li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sc-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.sc-pn{display:flex;gap:6px}
+.sc-pn button{width:44px;height:44px;border:1px solid var(--ink);background:var(--surface);border-radius:2px;cursor:pointer;display:grid;place-items:center}
+.sc-pn button:hover{background:var(--ink);color:var(--ground)}
+@media(max-width:900px){.sc-hd{grid-template-columns:1fr}.sc-lg{position:static;margin:10px var(--g) 0;display:inline-grid}.sc-cd{position:static;width:auto;max-height:none;margin:14px var(--g)}}
+.sc-pt:focus-visible b{opacity:1}
+.sc-cd{display:none}
+.sc-cd.on{display:block}
+/* без JS все позиции видны списком */
+.no-js .sc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:14px var(--g)}
+.no-js .sc-cd{display:block;position:static;width:auto;max-height:none;margin:0}
+.no-js .sc-cd .x,.no-js .sc-pn{display:none}
+</style>

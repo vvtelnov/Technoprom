@@ -1,8 +1,9 @@
 ---
-import { products, productUrl } from '../../data/nav';
+import { getProducts, productUrl } from '../../data/content';
 import { site } from '../../data/site';
 
-const units = products.filter((p) => p.direction === 'ust' && p.slug !== 'sikn');
+// узлы учёта (группа) в подвале не перечисляем
+const units = (await getProducts()).filter((p) => p.data.direction === 'ust' && !p.data.group);
 ---
 <footer id="footer">
   <div class="ft">
@@ -13,7 +14,7 @@ const units = products.filter((p) => p.direction === 'ust' && p.slug !== 'sikn')
     <div>
       <p class="h">Оборудование</p>
       <a href="/oborudovanie/">Все установки</a>
-      {units.map((p) => <a href={productUrl(p)}>{p.name}</a>)}
+      {units.map((p) => <a href={productUrl(p)}>{p.data.name}</a>)}
       <a href="/zra/">Запорная арматура</a>
     </div>
     <div>

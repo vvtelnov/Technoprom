@@ -1,9 +1,22 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import Production from '../components/home/Production.astro';
+import Approach from '../components/home/Approach.astro';
+import { facts } from '../data/facts';
 ---
 <PageLayout
   title="Производство и о компании | Технопром, Оренбург"
   description="Завод нефтегазового оборудования в Оренбурге: конструкторское бюро, сварка, контроль швов, механический цех, сборка."
   h1="Производство нефтегазового оборудования в Оренбурге"
+  lead="Проектируем, изготавливаем и обслуживаем комплексы и отдельные единицы нефтегазовой отрасли."
   crumbs={[{ name: 'Производство', href: '/proizvodstvo/' }]}
-/>
+>
+  <div class="lp-facts" slot="aside">
+    {facts.map((f) => <div>{f.tbd && <span class="tbd">{f.tbd}&nbsp;</span>}{f.text}</div>)}
+  </div>
+  <div class="flush"><Production /><Approach /></div>
+</PageLayout>
+
+<style>
+  .flush :global(.sec:first-child){padding-top:0}
+</style>
