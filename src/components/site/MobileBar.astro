@@ -1,0 +1,17 @@
+---
+import { site } from '../../data/site';
+---
+<nav class="mbar" aria-label="Быстрые действия">
+  <a href={site.phoneHref}><svg class="ico"><use href="#i-ph" /></svg>Позвонить</a>
+  <a class="pri" href="#zapros">Отправить ТЗ</a>
+</nav>
+
+<style>
+  .mbar{display:none}
+  @media(max-width:700px){
+    .mbar{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:58;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--g1)}
+    a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:4px;text-decoration:none;font-weight:600;border:1px solid #6a6a6f;color:var(--lt)}
+    a.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+    :global(body){padding-bottom:64px}
+  }
+</style>

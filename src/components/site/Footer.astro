@@ -1,0 +1,67 @@
+---
+import { products, productUrl } from '../../data/nav';
+import { site } from '../../data/site';
+
+const units = products.filter((p) => p.direction === 'ust' && p.slug !== 'sikn');
+---
+<footer id="footer">
+  <div class="ft">
+    <div>
+      <a class="logo" href="/">ТЕХНОПРОМ</a>
+      <p>Мобильные установки для добычи и подготовки нефти, запорная арматура, электрогазосварочные работы (ЭГС) и нефтесервис. Оренбург.</p>
+    </div>
+    <div>
+      <p class="h">Оборудование</p>
+      <a href="/oborudovanie/">Все установки</a>
+      {units.map((p) => <a href={productUrl(p)}>{p.name}</a>)}
+      <a href="/zra/">Запорная арматура</a>
+    </div>
+    <div>
+      <p class="h">Разделы</p>
+      <a href="/egs/">ЭГС</a>
+      <a href="/neftservis/">Нефтесервис</a>
+      <a href="/proekty/">Проекты</a>
+      <a href="/novosti/">Новости</a>
+      <a href="/proizvodstvo/">О компании</a>
+      <a href="/oprosnye-listy/">Опросные листы</a>
+      <a href="/kontakty/">Контакты</a>
+    </div>
+    <div>
+      <p class="h">Контакты</p>
+      <a class="tel2" href={site.phoneHref}>{site.phone}</a>
+      <a class="tel2" href={`mailto:${site.email}`} data-copy={site.email}>{site.email}</a>
+      <p class="adr">г. Оренбург, 1-й проезд Донгузской ул., 66/2</p>
+      <a class="btn b" href="#zapros">Отправить ТЗ</a>
+    </div>
+  </div>
+  <div class="freq">
+    <span>{site.legalName}</span>
+    <span>ОГРН <span class="tbd">{site.ogrn}</span></span>
+    <span>ИНН {site.inn}</span>
+    <span>КПП {site.kpp}</span>
+  </div>
+  <div class="fb">
+    <span>© {new Date().getFullYear()} {site.legalName}</span>
+    <a href="/politika/">Политика обработки персональных данных</a>
+    <a href="/soglasie/">Согласие на обработку данных</a>
+    <a href="/cookie/">Cookie</a>
+  </div>
+</footer>
+
+<style>
+  footer{background:#E6E3DD;color:var(--text);padding:clamp(44px,5vw,80px) var(--g) 28px}
+  footer:global(.fixed){position:fixed;left:0;right:0;bottom:0;z-index:0}
+  .ft{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:clamp(24px,3vw,56px);max-width:1440px;margin:0 auto}
+  .h{margin:6px 0 16px;font-size:14px;font-weight:600;color:var(--muted)}
+  .ft a:not(.btn){display:block;text-decoration:none;padding:5px 0;font-size:16px}
+  .ft a:not(.btn):hover{color:var(--acci)}
+  .ft p:not(.h){font-size:15px;color:var(--muted);max-width:36ch}
+  .ft a.logo{display:inline-block;margin-bottom:14px;font:700 19px var(--sans);letter-spacing:.04em;border:1.5px solid currentColor;padding:4px 9px}
+  .ft a.tel2{font:500 17px var(--mono)}
+  .ft p.adr{margin-top:8px}
+  .ft .btn{margin-top:16px}
+  .freq{max-width:1440px;margin:clamp(28px,3vw,48px) auto 0;padding:18px 0;border-block:1px solid #C9C4BA;display:flex;flex-wrap:wrap;gap:8px 36px;font:500 14px var(--mono);color:var(--muted)}
+  .fb{max-width:1440px;margin:0 auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:var(--muted);align-items:center}
+  @media(max-width:900px){.ft{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.ft{grid-template-columns:1fr}}
+</style>

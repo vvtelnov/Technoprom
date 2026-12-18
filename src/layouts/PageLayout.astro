@@ -1,0 +1,43 @@
+---
+// Каркас внутренней страницы: тёмная шапка с крошками и H1.
+// Оглавление слева добавится вместе с наполнением шаблонов.
+import BaseLayout, { type Crumb } from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  lead?: string;
+  crumbs: Crumb[];
+  noindex?: boolean;
+}
+const { title, description, h1, lead, crumbs, noindex } = Astro.props;
+---
+<BaseLayout title={title} description={description} crumbs={crumbs} noindex={noindex}>
+  <section class="lp-hero gridbg">
+    <nav class="crumb" aria-label="Путь">
+      <a href="/">Главная</a>
+      {crumbs.map((c, i) => (
+        <>
+          <span aria-hidden="true">/</span>
+          {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}
+        </>
+      ))}
+    </nav>
+    <h1>{h1}</h1>
+    {lead && <p>{lead}</p>}
+  </section>
+  <div class="lp-body">
+    <slot>
+      <p class="tbd">Страница наполняется.</p>
+    </slot>
+  </div>
+</BaseLayout>
+
+<style>
+  .lp-hero{color:#fff;padding:clamp(28px,3vw,48px) var(--g) clamp(48px,5vw,88px)}
+  .crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--ltm);margin-bottom:clamp(28px,4vw,56px)}
+  h1{font-size:clamp(32px,4vw,64px);line-height:1.04;max-width:22ch;overflow-wrap:anywhere}
+  .lp-hero p{color:#CFCCC5;font-size:18px;max-width:60ch;margin-top:18px}
+  .lp-body{padding:clamp(48px,5vw,88px) var(--g);max-width:1440px;margin:0 auto}
+</style>

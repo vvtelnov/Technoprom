@@ -1,0 +1,21 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { products, productUrl, type NavProduct } from '../../data/nav';
+
+export function getStaticPaths() {
+  return products
+    .filter((p) => p.direction === 'ust')
+    .map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+interface Props {
+  product: NavProduct;
+}
+const { product } = Astro.props;
+---
+<PageLayout
+  title={`${product.name} | Технопром, Оренбург`}
+  description={`${product.name}: . Производство Технопром, Оренбург.`}
+  h1={product.name}
+  lead={product.fullName}
+  crumbs={[{ name: 'Установки', href: '/oborudovanie/' }, { name: product.name, href: productUrl(product) }]}
+/>

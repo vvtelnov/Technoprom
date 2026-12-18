@@ -1,0 +1,30 @@
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // Клик по почте копирует адрес; без JS это обычная ссылка mailto:
+  const toast = document.getElementById('toast')!;
+  let timer: number | undefined;
+  const show = (message: string) => {
+    toast.textContent = message;
+    toast.classList.add('on');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => toast.classList.remove('on'), 2800);
+  };
+
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element).closest<HTMLElement>('[data-copy]');
+    const text = el?.dataset.copy;
+    if (!text || !navigator.clipboard) return;
+    e.preventDefault();
+    navigator.clipboard.writeText(text).then(
+      () => show(`Почта скопирована: ${text}`),
+      () => show(text),
+    );
+  });
+</script>
+
+<style>
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);visibility:hidden;background:var(--ink);color:var(--ground);padding:12px 18px;border-radius:6px;z-index:220;transition:transform .3s;max-width:calc(100vw - 32px);font-size:15px}
+  .toast.on{transform:translateX(-50%);visibility:visible}
+  @media(max-width:700px){.toast{bottom:84px}}
+</style>

@@ -1,0 +1,35 @@
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px;scrollbar-color:#B9B4AA var(--ground)}
+body{margin:0;background:var(--ground);color:var(--text);font:16px/1.6 var(--sans);overflow-x:clip;caret-color:var(--acc)}
+::selection{background:#F6C79E;color:var(--text)}
+h1,h2,h3,h4{margin:0;line-height:1.1;letter-spacing:-.015em;text-wrap:balance;font-weight:600}
+p{margin:0}a{color:inherit;text-underline-offset:3px}
+button,input,textarea{font-family:var(--sans)}
+.mono{font-family:var(--mono)}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--acci);outline-offset:3px}
+.tbd{color:var(--tbd);text-decoration:underline dotted;text-underline-offset:4px}
+.skip{position:absolute;left:-999px;top:0;z-index:200;background:var(--surface);padding:10px 14px}
+.skip:focus{left:12px}
+
+/* кнопки: «Штамп»; обычная .btn — только в шапке и подвале */
+.b{transition:transform 120ms cubic-bezier(.2,.8,.2,1),background-color 150ms,color 150ms,border-color 150ms}
+.b:hover{transform:translateY(-1px)}.b:active{transform:translateY(1px) scale(.985);transition-duration:90ms}
+.st{display:inline-grid;grid-template-columns:auto 46px;grid-template-rows:minmax(46px,auto);flex:none;align-self:flex-start;min-height:46px;padding:0;border:1px solid var(--ink);border-radius:2px;background:var(--acc);color:var(--onacc);font:500 16px/1.2 var(--sans);text-decoration:none;cursor:pointer}
+.st>span{display:flex;align-items:center;padding:10px 20px;white-space:nowrap;transition:background-color 150ms}
+.st>i{display:grid;place-items:center;border-left:1px solid var(--ink);font:500 12px var(--mono);font-style:normal;transition:background-color 150ms,color 150ms}
+.st>i svg{transition:transform 150ms}
+.st:hover>i{background:var(--ink);color:var(--ground)}.st:hover>i svg{transform:translateX(3px)}
+.st.alt{background:var(--surface);color:var(--text)}.st.alt:hover>span{background:var(--sunken)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);font:600 15px/1.2 var(--sans);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--acch);border-color:var(--acch)}
+.lnk{color:var(--acci);font-weight:500}
+
+/* фон «условные обозначения» */
+.gridbg{background-color:var(--g1);background-image:radial-gradient(ellipse at 50% 45%,rgba(23,24,26,0) 30%,rgba(23,24,26,.92) 100%),url('/img/ugo-dark.svg');background-size:100% 100%,240px 240px}
+
+.wrap{position:relative;z-index:1}
+.content{background:var(--ground)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

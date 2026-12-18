@@ -1,0 +1,122 @@
+---
+import '@fontsource/golos-text/400.css';
+import '@fontsource/golos-text/500.css';
+import '@fontsource/golos-text/600.css';
+import '@fontsource/golos-text/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+import Icons from '../components/ui/Icons.astro';
+import Header from '../components/site/Header.astro';
+import Request from '../components/site/Request.astro';
+import Footer from '../components/site/Footer.astro';
+import MobileBar from '../components/site/MobileBar.astro';
+import Toast from '../components/site/Toast.astro';
+import { site } from '../data/site';
+
+export interface Crumb {
+  name: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  /** Крошки без «Главной»; последний элемент — текущая страница */
+  crumbs?: Crumb[];
+  noindex?: boolean;
+}
+
+const { title, description, crumbs = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: site.legalName,
+    url: new URL('/', Astro.site).href,
+    telephone: site.phone,
+    email: site.email,
+    taxID: site.inn,
+    address: {
+      '@type': 'PostalAddress',
+      addressCountry: 'RU',
+      addressLocality: site.city,
+      streetAddress: site.street,
+    },
+  },
+];
+if (crumbs.length) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Главная', href: '/' }, ...crumbs].map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: new URL(c.href, Astro.site).href,
+    })),
+  });
+}
+---
+<!doctype html>
+<html lang="ru" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {site.yandexVerification && <meta name="yandex-verification" content={site.yandexVerification} />}
+    {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
+    {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <Icons />
+    <div class="wrap">
+      <div class="content">
+        <Header />
+        <main id="main">
+          <slot />
+        </main>
+        <Request />
+      </div>
+      <div class="notch" aria-hidden="true"></div>
+    </div>
+    <div id="ftspace"></div>
+    <Footer />
+    <MobileBar />
+    <Toast />
+    <script>
+      // Подвал «выезжает» из-под контента на десктопе
+      const footer = document.getElementById('footer')!;
+      const space = document.getElementById('ftspace')!;
+      const fit = () => {
+        footer.classList.remove('fixed');
+        const h = footer.offsetHeight;
+        const fixed = innerWidth > 700 && h < innerHeight * 0.85;
+        footer.classList.toggle('fixed', fixed);
+        space.style.height = fixed ? `${h}px` : '0px';
+      };
+      new ResizeObserver(fit).observe(footer);
+      addEventListener('resize', fit);
+      fit();
+    </script>
+  </body>
+</html>
+
+<style>
+  .notch{position:relative;margin-top:-1px;height:64px;background:#E6E3DD}
+  .notch::before{content:"";position:absolute;inset:-2px 0 0;background:var(--g1);clip-path:polygon(0 0,100% 0,95% 100%,5% 100%)}
+</style>

@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Placeholder from '../components/ui/Placeholder.astro';
+import Stamp from '../components/ui/Stamp.astro';
+
+const dirs = [
+  { href: '/oborudovanie/', label: 'Установки' },
+  { href: '/zra/', label: 'Запорная арматура' },
+  { href: '/egs/', label: 'ЭГС' },
+  { href: '/neftservis/', label: 'Нефтесервис' },
+];
+---
+<BaseLayout
+  title="Завод нефтегазового оборудования | Технопром, Оренбург"
+  description="Технопром — завод нефтегазового оборудования в Оренбурге: мобильные установки, запорная арматура, электрогазосварочные работы и нефтесервис."
+>
+  <section class="hero gridbg">
+    <h1>Завод нефтегазового оборудования в Оренбурге</h1>
+    <p>Проектируем, изготавливаем и обслуживаем комплексы и отдельные единицы нефтегазовой отрасли. Работаем на объектах заказчика.</p>
+    <div class="acts">
+      <Stamp href="#zapros">Отправить ТЗ</Stamp>
+      <Stamp href="/oborudovanie/" alt>Посмотреть оборудование</Stamp>
+    </div>
+  </section>
+  <nav class="dirs" aria-label="Направления">
+    {dirs.map((d) => <a href={d.href}>{d.label} <svg class="ico"><use href="#i-ar" /></svg></a>)}
+  </nav>
+
+  <section class="sec" id="produkciya">
+    <div class="head">
+      <h2>Продукция</h2>
+      <p>От куста до налива: мобильная установка Технопрома и оборудование, из которого она собрана.</p>
+      <Stamp href="/oborudovanie/" alt>Каталог установок</Stamp>
+    </div>
+    <Placeholder ratio="3200/1350" caption="Изображение установки: куст скважин, блоки, факел, налив" />
+  </section>
+
+  <section class="sec head" id="pole">
+    <h2>Завод в поле</h2>
+    <div class="acts">
+      <Stamp href="/neftservis/" alt>Нефтесервис</Stamp>
+      <Stamp href="/egs/" alt>ЭГС</Stamp>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero{color:#fff;padding:clamp(72px,14vh,160px) var(--g) clamp(40px,6vh,72px);display:flex;flex-direction:column;gap:22px}
+  h1{font-size:clamp(34px,4.6vw,72px);line-height:1.04;max-width:18ch}
+  .hero p{font-size:clamp(16px,1.25vw,19px);color:#D9D6CF;max-width:52ch}
+  .dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dirs a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--g);min-height:clamp(76px,9vh,104px);text-decoration:none;font-size:clamp(18px,1.4vw,24px);font-weight:600;border-left:1px solid var(--line)}
+  .dirs a:first-child{border-left:0}
+  .dirs a:hover{background:var(--surface)}
+  @media(max-width:820px){.dirs{grid-template-columns:1fr 1fr}.dirs a:nth-child(3){border-left:0}.dirs a:nth-child(n+3){border-top:1px solid var(--line)}}
+  .sec{padding-block:clamp(56px,6vw,104px) 0}
+  .sec:last-child{padding-bottom:clamp(56px,6vw,104px)}
+  .head{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+  .head:not(.sec){padding:0 var(--g);margin-bottom:28px}
+  .sec.head{padding-inline:var(--g)}
+  h2{font-size:clamp(28px,2.6vw,42px)}
+  .head p{color:var(--muted);max-width:60ch;font-size:17px}
+</style>

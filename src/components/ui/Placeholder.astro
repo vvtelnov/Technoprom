@@ -1,0 +1,26 @@
+---
+// Заглушка фото/рендера. Когда появится картинка, достаточно передать src и alt.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  caption: string;
+  /** CSS aspect-ratio, например "4/3" */
+  ratio?: string;
+  src?: ImageMetadata;
+  alt?: string;
+}
+const { caption, ratio = '4/3', src, alt = caption } = Astro.props;
+---
+{src ? (
+  <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[800, 1200, 2000, src.width]} sizes="100vw" class="pic" />
+) : (
+  <div class="ph" style={`aspect-ratio:${ratio}`}>
+    <span class="cap"><svg class="ico"><use href="#i-cam" /></svg>{caption}</span>
+  </div>
+)}
+
+<style>
+  .ph{position:relative;overflow:hidden;display:flex;align-items:flex-end;background:repeating-linear-gradient(135deg,transparent 0 11px,rgba(55,52,49,.06) 11px 12px),var(--sunken)}
+  .cap{display:inline-flex;align-items:center;gap:6px;margin:10px;font-size:13px;color:var(--muted);background:rgba(243,242,239,.92);padding:3px 8px;border-radius:4px}
+</style>

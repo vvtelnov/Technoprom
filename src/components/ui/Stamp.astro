@@ -1,0 +1,11 @@
+---
+interface Props {
+  href: string;
+  alt?: boolean;
+}
+const { href, alt = false } = Astro.props;
+---
+<a class:list={['st', 'b', { alt }]} href={href}>
+  <span><slot /></span>
+  <i><svg class="ico" width="16" height="16"><use href="#i-ar" /></svg></i>
+</a>

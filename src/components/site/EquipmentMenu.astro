@@ -1,0 +1,66 @@
+---
+import Stamp from '../ui/Stamp.astro';
+import { products, productUrl } from '../../data/nav';
+
+const columns = [
+  { href: '/oborudovanie/', title: 'Установки', items: products.filter((p) => p.direction === 'ust') },
+  { href: '/zra/', title: 'Запорная арматура', items: products.filter((p) => p.direction === 'zra') },
+];
+const services = [
+  { href: '/egs/', title: 'ЭГС', items: [['Сварка', 'трубопроводы, аппараты'], ['Ремонт', 'арматура, обвязка']] },
+  { href: '/neftservis/', title: 'Нефтесервис', items: [['Освоение', 'и исследование скважин'], ['Аренда', 'установок с выкупом']] },
+];
+---
+<div class="pop gridbg" id="eqpop" role="region" aria-label="Оборудование и услуги">
+  <div class="pop-in">
+    {columns.map((c) => (
+      <div class="col">
+        <p class="h"><a href={c.href}>{c.title} <svg class="ico" width="16" height="16"><use href="#i-ar" /></svg></a></p>
+        <ul>
+          {c.items.map((p) => (
+            <li><a href={productUrl(p)}><b>{p.name}</b><span>{p.fullName}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <div class="col">
+      {services.map((s) => (
+        <>
+          <p class="h"><a href={s.href}>{s.title} <svg class="ico" width="16" height="16"><use href="#i-ar" /></svg></a></p>
+          <ul>
+            {s.items.map(([b, t]) => (
+              <li><a href={s.href}><b>{b}</b><span>{t}</span></a></li>
+            ))}
+          </ul>
+        </>
+      ))}
+    </div>
+    <div class="col tz">
+      <p class="h big">Не нашли нужное?</p>
+      <p>Изготовим по вашему ТЗ: пришлите его в любом виде.</p>
+      <Stamp href="#zapros">Отправить ТЗ</Stamp>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pop{position:fixed;left:0;right:0;top:var(--hh);z-index:55;color:var(--lt);padding:clamp(24px,3vw,44px) var(--g) clamp(28px,3vw,48px);display:none;box-shadow:0 24px 64px rgba(0,0,0,.4);max-height:calc(100svh - var(--hh));overflow:auto}
+  .pop.open{display:block;animation:pop .22s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+  .pop-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:clamp(14px,1.6vw,24px);max-width:1440px;margin:auto;align-items:start}
+  .col{background:#17181A;border:1px solid #34353A;border-radius:8px;padding:22px 22px 16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .h{margin:0 0 12px;font-weight:600}
+  .h a{font-size:18px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .h a:hover{color:var(--acc)}
+  ul{list-style:none;margin:0;padding:0;border-top:1px solid #34353A}
+  ul+.h{margin-top:22px}
+  li a{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid #2A2B2E;text-decoration:none;font-size:14px;line-height:1.35}
+  li a b{font:500 15px var(--mono);color:#fff}
+  li a span{color:#B5B1AA}
+  li a:hover b{color:var(--acc)}
+  .tz{background:var(--g2);display:flex;flex-direction:column;gap:14px}
+  .big{font-size:20px;color:#fff;margin:0}
+  .tz p:not(.h){color:#CFCCC5;font-size:15px}
+  @media(max-width:1000px){.pop-in{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.pop-in{grid-template-columns:1fr}}
+</style>

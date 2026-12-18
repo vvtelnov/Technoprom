@@ -1,0 +1,43 @@
+---
+// Блок заявки. Яндекс Форма подключается через site.yandexFormSrc.
+import Stamp from '../ui/Stamp.astro';
+import { site } from '../../data/site';
+---
+<section class="req-s" id="zapros" aria-label="Отправить ТЗ">
+  <div class="req-in">
+    <div>
+      <h2>Пришлите ТЗ — ответим в течение рабочего дня</h2>
+      <p class="sub">Подойдёт ТЗ в любом виде, даже неполное: недостающие параметры предложим сами. Опросный лист заполнять не обязательно.</p>
+      <div class="cl2">
+        <a href={site.phoneHref}><svg class="ico"><use href="#i-ph" /></svg>{site.phone}</a>
+        <a href={`mailto:${site.email}`} data-copy={site.email}><svg class="ico"><use href="#i-mail" /></svg>{site.email}</a>
+      </div>
+      <a class="ol" href="/oprosnye-listy/">Опросные листы, если удобно</a>
+    </div>
+    <div class="box">
+      {site.yandexFormSrc ? (
+        <iframe src={site.yandexFormSrc} title="Форма отправки ТЗ" loading="lazy"></iframe>
+      ) : (
+        <>
+          <p class="h">Отправить ТЗ</p>
+          <p>Пришлите файл на почту: DOCX, PDF, XLSX, DWG или ZIP.</p>
+          <Stamp href={site.mailtoTz}>Написать письмо</Stamp>
+        </>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .req-s{background:var(--g1);color:var(--lt);padding:clamp(56px,6vw,104px) var(--g) clamp(48px,5vw,80px)}
+  .req-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,96px);max-width:1440px;margin:0 auto}
+  h2{font-size:clamp(30px,3.2vw,52px)}
+  .sub{color:var(--ltm);margin:16px 0 24px;font-size:17px;max-width:52ch}
+  .cl2{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+  .cl2 a{font:500 19px var(--mono);text-decoration:none;color:#fff;display:inline-flex;gap:10px;align-items:center}
+  .cl2 a:hover{color:var(--acc)}
+  .box{background:var(--g2);padding:clamp(20px,3vw,40px);border-radius:8px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+  .h{font-size:22px;font-weight:600}
+  iframe{width:100%;min-height:640px;border:0}
+  @media(max-width:900px){.req-in{grid-template-columns:1fr}}
+</style>
