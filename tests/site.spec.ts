@@ -113,3 +113,19 @@ test('меню оборудования, карточка позиции и га
   await page.keyboard.press('Escape');
   await expect(page.locator('#m-ig')).toBeHidden();
 });
+
+test('рамка выделения новости не обрезается лентой', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  for (const i of [0, 2]) {
+    const card = page.locator('#novosti .post').nth(i);
+    await card.hover();
+    await expect
+      .poll(() => card.evaluate((c) => {
+        const grip = c.querySelector('.grip')!.getBoundingClientRect();
+        const track = c.parentElement!.getBoundingClientRect();
+        return Math.min(grip.left - track.left, track.right - grip.right, grip.top - track.top);
+      }))
+      .toBeGreaterThanOrEqual(0);
+  }
+});
