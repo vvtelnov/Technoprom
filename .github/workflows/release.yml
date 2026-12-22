@@ -1,0 +1,22 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: echo "$GITHUB_REF_NAME $GITHUB_SHA" > dist/version.txt
+      - run: cd dist && zip -r ../site-$GITHUB_REF_NAME.zip .
+      - run: gh release create $GITHUB_REF_NAME site-$GITHUB_REF_NAME.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
