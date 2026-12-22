@@ -44,7 +44,7 @@ test.describe('без JavaScript', () => {
 for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
   test(`нет горизонтальной прокрутки, ширина ${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    for (const path of ['/', '/oborudovanie/', '/oborudovanie/mbsnu/', '/zra/klapan-zaporno-reguliruyushchij/', '/dokumenty/', '/kontakty/', '/egs/']) {
+    for (const path of ['/', '/oborudovanie/', '/oborudovanie/mbsnu/', '/zra/klapan-zaporno-reguliruyushchij/', '/zra/prais-list/', '/dokumenty/', '/kontakty/', '/egs/']) {
       await page.goto(path);
       const wide = await page.evaluate(() => {
         const max = document.documentElement.clientWidth;
@@ -127,5 +127,89 @@ test('рамка выделения новости не обрезается л�
         return Math.min(grip.left - track.left, track.right - grip.right, grip.top - track.top);
       }))
       .toBeGreaterThanOrEqual(0);
+  }
+});
+
+test.describe('прайс-лист ЗРА', () => {
+  test('открывается по прямому адресу и есть в sitemap', async ({ page }) => {
+    expect(paths).toContain('/zra/prais-list/');
+    const response = await page.goto('/zra/prais-list/');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    expect(await page.locator('script[type="application/ld+json"]').allTextContents()).toEqual(
+      expect.arrayContaining([expect.stringContaining('BreadcrumbList')]),
+    );
+  });
+
+  test('на главной и на /zra/ есть ссылки на прайс-лист', async ({ page }) => {
+    for (const path of ['/', '/zra/']) {
+      await page.goto(path);
+      await expect(page.locator('a[href="/zra/prais-list/"]').first()).toBeVisible();
+    }
+  });
+
+  test.describe('без JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('цены лежат в HTML', async ({ page }) => {
+      await page.goto('/zra/prais-list/');
+      const sheet = page.locator('#list-kshf');
+      // третье исполнение (12Х18Н10Т) лежит в HTML рядом с остальными; показ переключает CSS
+      const steel = sheet.locator('.pl-scroll[data-m="2"]');
+      await expect(steel.locator('tr[data-dn="100"] th')).toHaveText('DN 100');
+      await expect(steel.locator('tr[data-dn="100"] button .o').nth(1)).toHaveText(/^840\s300$/);
+    });
+  });
+
+  test('поиск «кшф 100 16 нерж» выделяет ячейку и показывает панель позиции', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/zra/prais-list/');
+    await page.keyboard.press('/');
+    await expect(page.locator('#pl-q')).toBeFocused();
+    await page.locator('#pl-q').fill('кшф 100 16 нерж');
+    await page.keyboard.press('Enter');
+    const cell = page.locator('#list-kshf .pl-scroll[data-m="2"] button[data-cell="2|100|1"]');
+    await expect(cell).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.pl-selbar')).toBeVisible();
+    await expect(page.locator('.pl-selbar')).toContainText('КШФ DN 100 PN 16,0');
+    await expect(page.locator('.pl-selbar')).toContainText(/840\s300/);
+  });
+
+  test('запрос: добавить позицию, панель считает итог', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/zra/prais-list/');
+    await page.locator('#pl-q').fill('кшф 100 16 нерж');
+    await page.keyboard.press('Enter');
+    await page.locator('.pl-selbar button', { hasText: /запрос/i }).first().click();
+    await expect(page.locator('[data-pl-n]')).toHaveText('1');
+    await page.locator('[data-pl-cart]').click();
+    await expect(page.locator('.pl-dr')).toHaveClass(/open/);
+    await expect(page.locator('.pl-dr-ls')).toContainText('КШФ DN 100');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.pl-dr')).not.toHaveClass(/open/);
+  });
+
+  test('ссылка #list-kshf открывает лист КШФ', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/zra/prais-list/#list-kshf');
+    await expect.poll(async () => (await page.locator('#list-kshf').boundingBox())!.y).toBeLessThan(300);
+    await expect(page.locator('#list-kshf')).toBeInViewport();
+  });
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+    test(`строка поиска прилипает под шапкой, ширина ${viewport.width}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/zra/prais-list/');
+      await page.mouse.wheel(0, 1800);
+      await page.waitForTimeout(400);
+      const { header, bar, covered } = await page.evaluate(() => {
+        const hdr = document.getElementById('hdr')!.getBoundingClientRect();
+        const tb = document.querySelector('.pl-tb')!.getBoundingClientRect();
+        const el = document.elementFromPoint(tb.left + 40, tb.top + tb.height / 2);
+        return { header: hdr.bottom, bar: tb.top, covered: !el?.closest('.pl-tb') };
+      });
+      expect(Math.abs(bar - header)).toBeLessThanOrEqual(1);
+      expect(covered).toBe(false);
+    });
   }
 });

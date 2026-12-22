@@ -6,3 +6,5 @@ dist/
 test-results/
 playwright-report/
 .claude/settings.local.json
+# исходный Excel с себестоимостью не должен попасть в репозиторий
+*.xlsx

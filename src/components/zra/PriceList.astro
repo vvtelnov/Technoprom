@@ -1,0 +1,61 @@
+---
+// Прайс-лист ЗРА, вариант B «Альбом листов».
+// Вставка на страницу: <PriceList /> внутри вашего Layout (шапка и подвал сайта — снаружи).
+// Нужен --hh (высота липкой шапки сайта) в :root; без него берётся 72px.
+import PriceSheet from './PriceSheet.astro';
+import { FAMILIES, MATERIALS, slug } from '../../data/zra/catalog';
+import './price-list.css';
+---
+<section class="pl" data-mat="0" data-mode="o" aria-label="Прайс-лист на запорно-регулирующую арматуру">
+  <div class="pl-tb">
+    <div class="pl-tb-in">
+      <div class="pl-sbox">
+        <label class="pl-sf">
+          <svg class="pl-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="pl-q" type="search" autocomplete="off" spellcheck="false" placeholder="Поиск: КШФ 100 16 нерж, задвижка фланцевая 300, обратный клапан ду 50" aria-label="Поиск по прайс-листу" aria-controls="pl-sug" aria-expanded="false" />
+          <kbd>/</kbd>
+          <button class="pl-clr" type="button" aria-label="Очистить поиск"><svg class="pl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </label>
+        <div class="pl-sug" id="pl-sug" role="listbox" hidden></div>
+      </div>
+      <div class="pl-mode"><span class="pl-lbl">Цена</span><div class="pl-seg" role="group" aria-label="Тип цены"><button type="button" data-mode="o" aria-pressed="true">Опт</button><button type="button" data-mode="r" aria-pressed="false">Розница</button></div></div>
+      <button class="pl-st b" type="button" data-pl-cart><span>Запрос</span><i data-pl-n>0</i></button>
+      <div class="pl-parsed" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="pl-grid">
+    <aside class="pl-idx">
+      <div>
+        <span class="pl-lbl pl-h">Исполнение по материалу</span>
+        <div class="pl-mats">
+          {MATERIALS.map((m, i) => <button type="button" data-pl-mat={i} aria-pressed={i === 0 ? 'true' : 'false'}>{m.k}<small>{m.s}</small></button>)}
+        </div>
+      </div>
+      <nav aria-label="Содержание альбома">
+        <span class="pl-lbl pl-h">Содержание альбома</span>
+        <ol>{FAMILIES.map((x, i) => <li><a href={`#${slug(x.c)}`} data-sh={i}><b>Л. {i + 1}</b><span>{x.n}</span></a></li>)}</ol>
+      </nav>
+    </aside>
+    <div class="pl-sheets">
+      {FAMILIES.map((_, f) => <PriceSheet f={f} />)}
+    </div>
+  </div>
+
+  <div class="pl-selbar pl-fbar" hidden aria-live="polite"></div>
+
+  <div class="pl-dr" role="dialog" aria-modal="true" aria-labelledby="pl-dr-h">
+    <div class="pl-dr-sc" data-close></div>
+    <div class="pl-dr-pn">
+      <div class="pl-dr-hd"><h2 id="pl-dr-h">Запрос по прайс-листу</h2><button class="pl-x" type="button" data-close aria-label="Закрыть"><svg class="pl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="pl-dr-ls"></div>
+      <div class="pl-dr-fo"></div>
+    </div>
+  </div>
+  <div class="pl-toast" role="status"></div>
+</section>
+
+<script>
+  import { init } from '../../scripts/zra/price-list';
+  init();
+</script>

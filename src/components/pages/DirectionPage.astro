@@ -34,6 +34,7 @@ const cta = catalog
   <div class="acts" slot="actions">
     <Stamp href="#zapros" data-topic={d.title}>Отправить ТЗ</Stamp>
     {catalog && <Stamp href="/oprosnye-listy/" alt cell="DOCX">Опросные листы</Stamp>}
+    {id === 'zra' && <Stamp href="/zra/prais-list/" alt>Прайс-лист</Stamp>}
   </div>
   <div class="lp-facts" slot="aside">{d.facts.map((x) => <div>{x}</div>)}</div>
 

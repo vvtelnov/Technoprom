@@ -1,0 +1,31 @@
+---
+// Страница /zra/prais-list/. Шапка, подвал, canonical, Open Graph и хлебные крошки (JSON-LD) даёт BaseLayout.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PriceList from '../../components/zra/PriceList.astro';
+const title = 'Прайс-лист на запорно-регулирующую арматуру — Технопром';
+const description = 'Цены на шаровые краны, клиновые задвижки и обратные клапаны производства Технопрома: DN 15–1000, PN 1,6–25 МПа, стали 20, 09Г2С и 12Х18Н10Т. Руб. без НДС.';
+---
+<BaseLayout
+  title={title}
+  description={description}
+  crumbs={[{ name: 'Запорная арматура', href: '/zra/' }, { name: 'Прайс-лист', href: '/zra/prais-list/' }]}
+>
+  <div>
+    <header class="pl-head">
+      <nav class="pl-crumb" aria-label="Хлебные крошки"><a href="/">Главная</a><span>/</span><a href="/zra/">Запорная арматура</a><span>/</span><span aria-current="page">Прайс-лист</span></nav>
+      <h1>Прайс-лист на запорно-регулирующую арматуру</h1>
+      <p>Шаровые краны, клиновые задвижки и обратные клапаны собственного производства. Цены в рублях без НДС, по каждому сочетанию DN и PN.</p>
+      <div class="pl-facts"><span><b>9</b> типов изделий</span><span>DN <b>15–1000</b></span><span>PN <b>1,6–25</b> МПа</span><span><b>3</b> исполнения по стали</span><span>Действует с <b>00.00.2026</b></span></div>
+    </header>
+    <PriceList />
+  </div>
+</BaseLayout>
+<style>
+.pl-head{max-width:1520px;margin:0 auto;padding:clamp(28px,3.5vw,56px) var(--g) clamp(20px,2.4vw,32px)}
+.pl-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--muted);margin-bottom:20px}
+.pl-crumb a{color:inherit}
+h1{margin:0;font-size:clamp(32px,3.6vw,54px);line-height:1.04;font-weight:600;letter-spacing:-.015em;max-width:20ch}
+.pl-head p{color:var(--muted);font-size:17px;max-width:62ch;margin:14px 0 0}
+.pl-facts{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:24px;padding:14px 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line);font:500 14px var(--mono);color:var(--muted)}
+.pl-facts b{color:var(--text);font-weight:500}
+</style>

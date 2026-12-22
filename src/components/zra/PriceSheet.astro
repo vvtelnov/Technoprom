@@ -1,0 +1,59 @@
+---
+// Один лист альбома: рамка, УГО, заглушки фото и 3D, таблица цен DN × PN, штамп.
+// Таблицы всех трёх исполнений и обе цены (опт/розница) лежат в HTML сразу —
+// их видят поисковики и человек без JS; показ переключает CSS по data-mat / data-mode у .pl.
+import Ugo from './Ugo.astro';
+import Placeholder from './Placeholder.astro';
+import { FAMILIES, MATERIALS, PNL, rowsOf, cell, dnRange, nf, desig, slug } from '../../data/zra/catalog';
+interface Props { f: number }
+const { f } = Astro.props;
+const x = FAMILIES[f];
+---
+<article class="pl-sheet" id={slug(x.c)} data-f={f}>
+  <div class="pl-frm">
+    <div class="pl-top"><span>ТХП.ЗРА.{x.c}-2026</span><span>Цены, руб. без НДС · <span class="o">опт</span><span class="r">розница</span></span></div>
+    <div class="pl-body">
+      <div class="pl-left">
+        <div class="pl-ugo"><span class="pl-cap">УГО по ГОСТ 2.785</span><Ugo f={f} /></div>
+        <div class="pl-media">
+          <Placeholder kind="photo" note={`${x.c}: общий вид`} />
+          <Placeholder kind="3d" note={`${x.c}: вращение и разрез, GLB`} />
+        </div>
+      </div>
+      <div class="pl-right">
+        <h2>{x.n}</h2>
+        <div class="pl-sub"><span>{x.d}</span>{MATERIALS.map((_, m) => <span class="pl-mono" data-m={m}>{x.c} · DN {dnRange(m, f)}</span>)}</div>
+        {MATERIALS.map((mt, m) => (
+          <div class="pl-scroll" data-m={m}>
+            <table class="pl-mx">
+              <caption class="pl-vh">{x.n} {x.c}, {mt.nl}: цена за штуку, руб. без НДС</caption>
+              <thead><tr><th scope="col">DN \ PN, МПа</th>{PNL.map((p, j) => <th scope="col" data-c={j}>PN {p}</th>)}</tr></thead>
+              <tbody>
+                {rowsOf(m, f).map(r => (
+                  <tr data-dn={r[0]}>
+                    <th scope="row">DN {r[0]}</th>
+                    {PNL.map((_, j) => {
+                      const v = cell(r, j);
+                      return v ? (
+                        <td data-c={j}><button type="button" data-cell={`${f}|${r[0]}|${j}`} aria-pressed="false" aria-label={`${desig(f, r[0], j)}`}><span class="o">{nf(v[0])}</span><span class="r">{nf(v[1])}</span></button></td>
+                      ) : <td class="pl-na" data-c={j}>—</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="pl-stamp">
+      <div><span>Лит.</span><b>О</b></div>
+      <div><span>Масса</span><b class="pl-tbd">—</b></div>
+      <div><span>Масштаб</span><b>б/м</b></div>
+      <div><span>Лист</span><b>{f + 1}</b></div>
+      <div><span>Листов</span><b>{FAMILIES.length}</b></div>
+      <div><span>Исполн.</span>{MATERIALS.map((mt, m) => <b data-m={m}>{mt.k}</b>)}</div>
+      <div class="pl-nm"><span>ООО «Технопром» · Прайс-лист ЗРА 2026</span><b>{x.n} {x.c}</b></div>
+    </div>
+  </div>
+</article>
