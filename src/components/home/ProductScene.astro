@@ -1,9 +1,10 @@
 ---
-// Блок «Продукция». Вместо картинки пока заглушка: заранее отрендеренное изображение
-// передаётся в Placeholder через src. 3D на сайт не добавляем.
-import Placeholder from '../ui/Placeholder.astro';
+// Блок «Продукция»: заранее отрендеренная картинка (Blender, 3200×1350) + SVG-контуры позиций
+// при наведении + HTML-метки. 3D на сайт не добавляем.
+// Файлы: public/img/scene/scene{-1200,-2000,}.{avif,webp}; контуры — data/scene-outlines.ts.
 import Stamp from '../ui/Stamp.astro';
 import { positions, zones } from '../../data/scene';
+import { outlines } from '../../data/scene-outlines';
 ---
 <section class="sc-s" id="produkciya" data-toc="Продукция" aria-label="Продукция: куст, мобильная установка, налив">
   <header class="sc-hd">
@@ -14,7 +15,13 @@ import { positions, zones } from '../../data/scene';
   <div class="sc">
     <div class="sc-vp">
       <div class="sc-cv">
-        <Placeholder caption="Изображение: куст скважин, мобильная установка на раме, факел, налив" class="sc-img" />
+        <picture>
+          <source type="image/avif" srcset="/img/scene/scene-1200.avif 1200w, /img/scene/scene-2000.avif 2000w, /img/scene/scene.avif 3200w" sizes="max(100vw, 960px)" />
+          <img class="sc-img" src="/img/scene/scene-2000.webp" srcset="/img/scene/scene-1200.webp 1200w, /img/scene/scene-2000.webp 2000w, /img/scene/scene.webp 3200w" sizes="max(100vw, 960px)" width="3200" height="1350" alt="Изометрическая сцена: куст скважин, мобильная блочная установка на колёсных рамах, горизонтальная факельная установка, ёмкости налива и автоцистерна под установкой налива" decoding="async" loading="lazy" fetchpriority="low" />
+        </picture>
+        <svg class="sc-ol" viewBox="0 0 3200 1350" aria-hidden="true">
+          {positions.map((_, i) => <path data-o={i} d={outlines[i + 1]} />)}
+        </svg>
         {zones.map(([name, x, y]) => <span class="sc-zn" style={`left:${x}%;top:${y}%`}>{name}</span>)}
         {positions.map((p, i) => (
           <button type="button" class="sc-pt" data-i={i} style={`left:${p.at[0]}%;top:${p.at[1]}%`} aria-label={`Позиция ${i + 1}: ${p.name}`}>
@@ -51,12 +58,16 @@ import { positions, zones } from '../../data/scene';
 <script>
   const root = document.getElementById('produkciya')!;
   const points = [...root.querySelectorAll<HTMLElement>('.sc-pt')];
+  const shapes = [...root.querySelectorAll<SVGPathElement>('.sc-ol path')];
   const cards = [...root.querySelectorAll<HTMLElement>('.sc-cd')];
   let current = -1;
+  let hover = -1;
+  const paint = () => shapes.forEach((el, k) => el.classList.toggle('on', k === current || k === hover));
   const show = (i: number) => {
     current = i < 0 ? -1 : i % points.length;
     points.forEach((el, k) => el.classList.toggle('on', k === current));
     cards.forEach((el, k) => el.classList.toggle('on', k === current));
+    paint();
   };
   const step = (d: number) => show((current + d + points.length) % points.length);
 
@@ -70,6 +81,20 @@ import { positions, zones } from '../../data/scene';
       step(Number(arrow.dataset.scn));
       cards[current]?.querySelector<HTMLElement>(`[data-scn="${arrow.dataset.scn}"]`)?.focus();
     }
+  });
+  // подсветка контура при наведении на метку и на сам объект (позиция 15 — только по метке)
+  const hoverTo = (i: number) => { hover = i; paint(); };
+  points.forEach((el, k) => {
+    el.addEventListener('pointerenter', () => hoverTo(k));
+    el.addEventListener('pointerleave', () => hoverTo(-1));
+    el.addEventListener('focus', () => hoverTo(k));
+    el.addEventListener('blur', () => hoverTo(-1));
+  });
+  shapes.forEach((el, k) => {
+    if (k === 14) return;
+    el.addEventListener('pointerenter', () => hoverTo(k));
+    el.addEventListener('pointerleave', () => hoverTo(-1));
+    el.addEventListener('click', () => show(k === current ? -1 : k));
   });
   document.addEventListener('keydown', (e) => {
     if (current < 0) return;
@@ -87,7 +112,11 @@ import { positions, zones } from '../../data/scene';
 .sc{position:relative;background:var(--ground)}
 .sc-vp{overflow-x:auto;scrollbar-width:thin}
 .sc-cv{position:relative;min-width:960px;aspect-ratio:3200/1350}
-.sc-img{position:absolute;inset:0}
+.sc-img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.sc-ol{position:absolute;inset:0;width:100%;height:100%;fill-rule:evenodd;pointer-events:none;z-index:1}
+.sc-ol path{fill:rgba(239,129,41,.16);stroke:var(--acc);stroke-width:3;stroke-linejoin:round;opacity:0;transition:opacity .15s;pointer-events:none}
+.sc-ol path.on{opacity:1}
+@media(hover:hover){.sc-ol path:not([data-o="14"]){pointer-events:all;cursor:pointer}}
 .sc-pt{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;z-index:2;font:500 12px/1 var(--mono);box-shadow:0 2px 6px rgba(23,24,26,.18);transition:transform .15s cubic-bezier(.2,.8,.2,1),background-color .15s,color .15s}
 .sc-pt::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px dashed rgba(55,52,49,.45);opacity:0;transition:opacity .15s}
 .sc-pt:hover::before,.sc-pt.on::before{opacity:1}
