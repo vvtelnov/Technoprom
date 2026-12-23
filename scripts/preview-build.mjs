@@ -1,36 +1,14 @@
 // Сборка временной копии сайта для просмотра на GitHub Pages.
-// Отличия от боевой сборки: без цен ЗРА, закрыта от индексации, ссылки под подкаталог.
+// Отличия от боевой сборки: закрыта от индексации, ссылки под подкаталог.
+// Прайс ЗРА показываем как в main (решение заказчика от 23.12.2026).
 // Запуск: BASE_PATH=/имя-репозитория node scripts/preview-build.mjs
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const base = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
-const pricePage = 'src/pages/zra/prais-list.astro';
-
-const stub = `---
-import PageLayout from '../../layouts/PageLayout.astro';
----
-<PageLayout
-  title="Прайс-лист — Технопром"
-  description="Прайс-лист на запорно-регулирующую арматуру."
-  h1="Прайс-лист на запорно-регулирующую арматуру"
-  crumbs={[{ name: 'Запорная арматура', href: '/zra/' }, { name: 'Прайс-лист', href: '/zra/prais-list/' }]}
-  noindex
->
-  <p>Цены в этой тестовой версии не показаны. Уточните их по телефону или почте.</p>
-</PageLayout>
-`;
-
-// Подменяем страницу с ценами только на время сборки
-const original = readFileSync(pricePage, 'utf8');
-try {
-  writeFileSync(pricePage, stub);
-  rmSync('dist', { recursive: true, force: true });
-  execFileSync('npx', ['astro', 'build', '--base', base || '/'], { stdio: 'inherit' });
-} finally {
-  writeFileSync(pricePage, original);
-}
+rmSync('dist', { recursive: true, force: true });
+execFileSync('npx', ['astro', 'build', '--base', base || '/'], { stdio: 'inherit' });
 
 const files = readdirSync('dist', { recursive: true }).map((f) => join('dist', f));
 const withBase = (url) =>

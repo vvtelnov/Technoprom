@@ -1,5 +1,5 @@
 # Выкладка копии для просмотра на GitHub Pages при каждом изменении main.
-# Копия без цен ЗРА и закрыта от индексации, см. scripts/preview-build.mjs
+# Копия закрыта от индексации, см. scripts/preview-build.mjs
 name: pages
 on:
   push:
