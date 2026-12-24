@@ -80,7 +80,7 @@ import { site } from '../../data/site';
 <style>
   .hdr{position:sticky;top:0;z-index:60;background:var(--g1);color:var(--lt)}
   .hdr-in{display:flex;align-items:center;gap:clamp(12px,1.6vw,28px);height:72px;padding:0 var(--g)}
-  .logo{display:inline-flex;align-items:center;gap:12px;font:700 20px var(--sans);letter-spacing:.04em;text-decoration:none;white-space:nowrap;color:var(--lt)}
+  .logo{display:inline-flex;align-items:center;gap:12px;font:700 20px var(--sans);letter-spacing:.04em;text-decoration:none;white-space:nowrap;color:var(--lt);flex:none}
   .logo-mark{height:26px;width:auto;color:#F49227;flex:none}
   .nav{display:flex;align-items:center}
   .nav a{padding:10px;text-decoration:none;font:400 15px var(--sans);color:#D3D0C9;border-radius:4px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:44px}
@@ -88,10 +88,10 @@ import { site } from '../../data/site';
   .nav .ico{width:14px;height:14px;transition:transform .2s}
   .nav a[aria-expanded=true] .ico{transform:rotate(180deg)}
   .hc{margin-left:auto;display:flex;align-items:center;gap:clamp(12px,1.4vw,22px)}
-  .cts{display:flex;flex-direction:column;gap:1px;font:500 14px/1.35 var(--mono);white-space:nowrap}
+  .cts{flex:none;display:flex;flex-direction:column;gap:1px;font:500 14px/1.35 var(--mono);white-space:nowrap}
   .cts a{text-decoration:none;color:#fff;display:inline-flex;align-items:center;gap:7px}
   .cts a+a{color:#BDBAB3}
-  .cts .ico{width:14px;height:14px}
+  .cts .ico{width:14px;height:14px;flex:none}
   .cts a:hover{color:var(--acc)}
   .burger{display:none;background:none;border:1px solid #55555a;color:var(--lt);min-height:44px;padding:0 14px;border-radius:4px;font:500 15px var(--sans);cursor:pointer}
   @media(max-width:1180px){
@@ -106,5 +106,7 @@ import { site } from '../../data/site';
     :global(.no-js) .nav{display:flex;flex-wrap:wrap;order:3;width:100%}
     :global(.no-js) .burger{display:none}
   }
+  @media(min-width:1181px) and (max-width:1320px){.nav a{padding-inline:5px;font-size:14px}.cts{font-size:13px}.hdr-in{gap:12px}}
+  @media(max-width:700px){.hdr-in{gap:8px}.cts a+a{display:none}}
   @media(max-width:640px){.cts,.hc .btn{display:none}.hdr-in{gap:10px}}
 </style>
