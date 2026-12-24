@@ -14,17 +14,6 @@ import DocumentsBlock from '../components/home/DocumentsBlock.astro';
 import News from '../components/home/News.astro';
 import Gallery from '../components/home/Gallery.astro';
 
-const first = [{ id: 'proizvodstvo', label: 'Производство' }];
-const second = [
-  { id: 'mtr', label: 'Установка из ваших МТР' },
-  { id: 'podhod', label: 'Наш подход' },
-];
-const third = [
-  { id: 'dokumenty', label: 'Документы' },
-  { id: 'novosti', label: 'В работе' },
-];
-// Одно оглавление на все три колонки; разделы на всю ширину — тоже в списке
-const toc = [...first, ...second, { id: 'zra-main', label: 'ЗРА' }, ...third];
 ---
 <BaseLayout
   title="Завод нефтегазового оборудования | Технопром, Оренбург"
@@ -34,18 +23,18 @@ const toc = [...first, ...second, { id: 'zra-main', label: 'ЗРА' }, ...third]
   <Facts />
   <ProductScene />
   <div class="page">
-    <Toc items={toc} />
+    <Toc />
     <div class="ctr"><Production /><div class="endpad"></div></div>
   </div>
   <Field />
   <ProjectsMap />
   <div class="page">
-    <Toc items={toc} />
+    <Toc />
     <div class="ctr"><Mtr /><Approach /><div class="endpad"></div></div>
   </div>
   <ZraPromo />
   <div class="page">
-    <Toc items={toc} />
+    <Toc />
     <div class="ctr"><DocumentsBlock /><News /><div class="endpad"></div></div>
   </div>
   <Gallery />

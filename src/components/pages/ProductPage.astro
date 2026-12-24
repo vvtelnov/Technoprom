@@ -4,6 +4,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import Placeholder from '../ui/Placeholder.astro';
 import ProductCard from '../ui/ProductCard.astro';
 import Stamp from '../ui/Stamp.astro';
+import ProductPrices from '../zra/ProductPrices.astro';
 import FileStamp from '../ui/FileStamp.astro';
 import { getProducts, productUrl, documentUrl, type Product } from '../../data/content';
 import { site } from '../../data/site';
@@ -75,6 +76,7 @@ const jsonLd = {
       <ul>{docs.map((d) => <li><a class="lnk" href={documentUrl(d)}>{d.data.title}</a>{d.data.regulation && ` — ${d.data.regulation}`}</li>)}</ul>
     </div>
   )}
+  {zra && <ProductPrices productId={product.id} />}
   <h2 class="others">Другое оборудование</h2>
   <div class="pgrid">{others.map((q) => <ProductCard product={q} />)}</div>
 </PageLayout>

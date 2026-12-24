@@ -5,7 +5,10 @@ import { site } from '../../data/site';
 ---
 <header class="hdr" id="hdr">
   <div class="hdr-in">
-    <a class="logo" href="/">ТЕХНОПРОМ</a>
+    <a class="logo" href="/" aria-label="Технопром, на главную">
+      <svg class="logo-mark" viewBox="119 44 151 68" fill="currentColor" aria-hidden="true" focusable="false"><path d="M149 46H240L242 48V80L240 82H231L229 80V60.5L227.5 59H161.5L160 60.5V80L158 82H149L147 80V48Z"/><path d="M121 85Q121 84 122 84H176Q190 84 194.5 96Q199 84 213 84H267Q268 84 268 85L254 97H217C211 97 206 99 204 102L201 109L200 110H189L188 109L185 102C183 99 178 97 172 97H135Z"/></svg>
+      <span>ТЕХНОПРОМ</span>
+    </a>
     <nav class="nav" id="nav" aria-label="Разделы">
       {/* Без JS это обычная ссылка на каталог, с JS — открывает меню */}
       <a id="eqbtn" href="/oborudovanie/" aria-expanded="false" aria-controls="eqpop">Оборудование <svg class="ico"><use href="#i-dn" /></svg></a>
@@ -71,7 +74,8 @@ import { site } from '../../data/site';
 <style>
   .hdr{position:sticky;top:0;z-index:60;background:var(--g1);color:var(--lt)}
   .hdr-in{display:flex;align-items:center;gap:clamp(12px,1.6vw,28px);height:72px;padding:0 var(--g)}
-  .logo{font:700 19px var(--sans);letter-spacing:.04em;border:1.5px solid currentColor;padding:4px 9px;text-decoration:none;white-space:nowrap}
+  .logo{display:inline-flex;align-items:center;gap:12px;font:700 20px var(--sans);letter-spacing:.04em;text-decoration:none;white-space:nowrap;color:var(--lt)}
+  .logo-mark{height:26px;width:auto;color:#F49227;flex:none}
   .nav{display:flex;align-items:center}
   .nav a{padding:10px;text-decoration:none;font:400 15px var(--sans);color:#D3D0C9;border-radius:4px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:44px}
   .nav a:hover,.nav a[aria-expanded=true]{background:#2A2B2E;color:#fff}

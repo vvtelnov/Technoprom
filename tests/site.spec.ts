@@ -213,3 +213,44 @@ test.describe('прайс-лист ЗРА', () => {
     });
   }
 });
+
+test.describe('замечания по сайту', () => {
+  test('оглавление слева убрано, колонка остаётся, ширина блоков прежняя', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('[aria-label="Разделы страницы"]')).toHaveCount(0);
+    const w = await page.locator('#proizvodstvo').evaluate((e) => Math.round(e.getBoundingClientRect().width));
+    expect(w).toBe(1110); // как до удаления оглавления
+  });
+
+  test('цены изделия лежат в HTML страницы арматуры, у клапана без прайса блока нет', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/zra/kran-sharovoj/');
+    await expect(page.locator('#ceny h2')).toHaveText('Цены по прайс-листу');
+    await expect(page.locator('#ceny .pp-tbl')).toHaveCount(12);
+    await expect(page.locator('#ceny .pp-fam').nth(2).locator('.pp-sc[data-m="2"] tr', { hasText: 'DN 100' }).first()).toContainText('840 300');
+    await page.goto('/zra/sppk/');
+    await expect(page.locator('#ceny')).toHaveCount(0);
+    await ctx.close();
+  });
+
+  test('бегущая строка по цифрам: пока бежит, наведение не выделяет, потом выделяет', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.getElementById('facts')!.scrollIntoView({ block: 'center' }));
+    await expect(page.locator('#facts.running')).toHaveCount(1);
+    await expect(page.locator('#facts.running')).toHaveCount(0, { timeout: 6000 });
+    const box = (await page.locator('.fq').nth(5).boundingBox())!;
+    await page.mouse.move(box.x + 24, box.y + 24);
+    await expect(page.locator('.fq').nth(5)).toHaveCSS('border-top-color', 'rgb(239, 129, 41)');
+  });
+
+  test('в шапке эмблема слева от названия, у названия нет рамки', async ({ page }) => {
+    await page.goto('/');
+    const logo = page.locator('.hdr .logo');
+    await expect(logo.locator('svg.logo-mark')).toHaveCount(1);
+    await expect(logo.locator('span')).toHaveText('ТЕХНОПРОМ');
+    await expect(logo).toHaveCSS('border-top-width', '0px');
+  });
+});

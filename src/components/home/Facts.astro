@@ -10,22 +10,42 @@ import { facts } from '../../data/facts';
 </section>
 
 <script>
-  // Квадраты по очереди подсвечиваются при первом появлении
+  // Бегущая подсветка: карточки по очереди, и каждая загорается, только когда её текст виден целиком.
+  // Пока строка бежит, подсветка при наведении выключена (.running); потом карточки выделяются как обычно.
   const grid = document.getElementById('facts');
   if (grid && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const items = [...grid.children];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting) return;
-        observer.disconnect();
-        items.forEach((q, i) => {
-          setTimeout(() => q.classList.add('lit'), 300 + i * 650);
-          setTimeout(() => q.classList.remove('lit'), 300 + i * 650 + 900);
-        });
-      },
-      { threshold: 0.5 },
-    );
-    observer.observe(grid);
+    const STEP = 260; // пауза между карточками, мс
+    const HOLD = 420; // сколько горит одна карточка, мс
+    const cards = [...grid.children] as HTMLElement[];
+    const header = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 72;
+    grid.classList.add('running');
+
+    // Текст карточки виден: целиком в окне и не под липкой шапкой. Если его уже пролистали — тоже считаем.
+    const visible = (card: HTMLElement) =>
+      new Promise<void>((done) => {
+        const text = card.querySelector('b') ?? card;
+        const io = new IntersectionObserver(
+          (entries) => {
+            const e = entries[entries.length - 1];
+            if (e.isIntersecting || e.boundingClientRect.bottom < 0) {
+              io.disconnect();
+              done();
+            }
+          },
+          { threshold: 1, rootMargin: `-${header + 8}px 0px 0px 0px` },
+        );
+        io.observe(text);
+      });
+
+    (async () => {
+      for (const card of cards) {
+        await visible(card);
+        card.classList.add('lit');
+        setTimeout(() => card.classList.remove('lit'), HOLD);
+        await new Promise((r) => setTimeout(r, STEP));
+      }
+      setTimeout(() => grid.classList.remove('running'), HOLD);
+    })();
   }
 </script>
 
@@ -36,8 +56,8 @@ import { facts } from '../../data/facts';
 .fq::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 80%,rgba(239,129,41,.38),transparent 62%);opacity:0;transition:opacity .45s}
 .fq b{position:relative;font:600 clamp(19px,1.6vw,34px)/1.12 var(--sans);hyphens:manual;letter-spacing:-.02em;color:#fff}
 .fq b .tbd{color:#9C978E}
-.fq.lit,.fq:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 36px rgba(239,129,41,.25)}
-.fq.lit::before,.fq:hover::before{opacity:1}
+.fq.lit,.fgrid:not(.running) .fq:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 36px rgba(239,129,41,.25)}
+.fq.lit::before,.fgrid:not(.running) .fq:hover::before{opacity:1}
 @media(max-width:1100px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.fgrid{grid-template-columns:1fr 1fr}}
 .facts.gridbg{background-color:var(--g1)}
