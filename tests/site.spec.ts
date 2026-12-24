@@ -266,7 +266,7 @@ test.describe('фотографии', () => {
     await expect(page.locator('#pole img.bg-img')).toHaveCount(2);
     await expect(page.locator('#zra-main img')).toHaveCount(1);
     await expect(page.locator('#novosti .post img')).toHaveCount(5);
-    const noAlt = await page.locator('main img:not([alt]), main img[alt=""]:not(.igimg)').evaluateAll((l) => l.filter((i) => !i.closest('[data-g]')).length);
+    const noAlt = await page.locator('main img:not([alt]), main img[alt=""]:not(.igimg)').evaluateAll((l) => l.filter((i) => !i.closest('[data-g], .mos')).length);
     expect(noAlt).toBe(0);
     await ctx.close();
   });

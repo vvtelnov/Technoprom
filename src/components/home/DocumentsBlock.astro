@@ -1,9 +1,14 @@
 ---
 import FileStamp from '../ui/FileStamp.astro';
 import Requisites from '../site/Requisites.astro';
+import { Picture } from 'astro:assets';
 import { getDocuments, documentUrl } from '../../data/content';
+import { posts } from '../../data/gallery';
+import { photo } from '../../data/photos';
 
 const docs = await getDocuments();
+// Четыре квадрата на кнопке галереи: первые четыре публикации ленты (в ленте новые идут первыми)
+const mosaic = posts.map((p) => photo((p as { photo?: string }).photo)).filter((x) => x !== undefined).slice(0, 4);
 ---
 <section class="sec" id="dokumenty" data-toc="Документы">
   <div class="sh"><h2>Проверка поставщика</h2></div>
@@ -22,7 +27,7 @@ const docs = await getDocuments();
         ))}
       </div>
       <button type="button" class="gal-b gp" id="galbtn">
-        <span class="grip"></span><span class="mos"><i></i><i></i><i></i><i></i></span>
+        <span class="grip"></span><span class="mos">{[0, 1, 2, 3].map((n) => <i>{mosaic[n] && <Picture src={mosaic[n]!.src} alt="" formats={['avif', 'webp']} widths={[120, 240]} sizes="60px" loading="lazy" decoding="async" />}</i>)}</span>
         <span><b>Фотографии производства <svg class="ico"><use href="#i-ar" /></svg></b><span>Цех, сборка, сварка, отгрузки: лента с описаниями</span></span>
       </button>
     </div>
@@ -40,7 +45,8 @@ const docs = await getDocuments();
 .drow .ph{width:44px;height:60px;border-radius:2px}
 .drow b{display:block;font-size:16px;font-weight:600;line-height:1.3}.drow span{font-size:14px;color:var(--muted)}
 .gal-b{margin-top:22px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
-.gal-b .mos{display:grid;grid-template-columns:1fr 1fr;gap:3px}.gal-b .mos i{aspect-ratio:1;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(55,52,49,.08) 7px 8px),var(--sunken)}
+.gal-b .mos{display:grid;grid-template-columns:1fr 1fr;gap:3px}.gal-b .mos i{position:relative;overflow:hidden;aspect-ratio:1;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(55,52,49,.08) 7px 8px),var(--sunken)}
+.gal-b .mos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .gal-b b{font-size:19px;display:flex;align-items:center;gap:10px}
 .gal-b span{color:var(--muted);font-size:15px}
 @media(max-width:900px){.docs{grid-template-columns:1fr}}

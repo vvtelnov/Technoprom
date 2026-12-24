@@ -14,8 +14,8 @@ import { facts } from '../../data/facts';
   // Пока строка бежит, подсветка при наведении выключена (.running); потом карточки выделяются как обычно.
   const grid = document.getElementById('facts');
   if (grid && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const STEP = 260; // пауза между карточками, мс
-    const HOLD = 420; // сколько горит одна карточка, мс
+    const STEP = 380; // пауза между карточками, мс
+    const HOLD = 600; // сколько горит одна карточка, мс
     const cards = [...grid.children] as HTMLElement[];
     const header = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 72;
     grid.classList.add('running');
