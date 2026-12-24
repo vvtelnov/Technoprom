@@ -12,7 +12,6 @@ import { panes } from '../../data/field';
       <article class="pane" data-i={i}>
         <div class="media"><div class={`bg bg${i}`}>{photo(f.image) && <Picture class="bg-img" src={photo(f.image)!.src} alt={photo(f.image)!.alt} formats={['avif', 'webp']} widths={[800, 1200, 1600, 2000]} sizes="(max-width: 800px) 100vw, 80vw" loading="lazy" decoding="async" style={photo(f.image)!.pos ? `object-position:${photo(f.image)!.pos}` : undefined} />}</div></div>
         <div class="shade"></div>
-        <span class="ptag"><svg class="ico"><use href="#i-vid" /></svg>{f.photo}</span>
         <div class="cv">
           <h3>{f.title}</h3>
           <p>{f.text}</p>
