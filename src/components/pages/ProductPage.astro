@@ -8,12 +8,16 @@ import ProductPrices from '../zra/ProductPrices.astro';
 import FileStamp from '../ui/FileStamp.astro';
 import { getProducts, productUrl, documentUrl, type Product } from '../../data/content';
 import { site } from '../../data/site';
+import { photo } from '../../data/photos';
+import { getImage } from 'astro:assets';
 
 interface Props {
   product: Product;
 }
 const { product } = Astro.props;
 const p = product.data;
+const shot = photo(p.photo);
+const shotUrl = shot ? new URL((await getImage({ src: shot.src, width: 1200, format: 'webp' })).src, Astro.site).href : undefined;
 const zra = p.direction === 'zra';
 const url = productUrl(product);
 const docs = await getEntries(p.documents);
@@ -33,6 +37,7 @@ const jsonLd = {
   sku: p.code,
   url: new URL(url, Astro.site).href,
   manufacturer: { '@type': 'Organization', name: site.legalName },
+  ...(shotUrl ? { image: shotUrl } : {}),
 };
 ---
 <PageLayout
@@ -48,7 +53,7 @@ const jsonLd = {
   ]}
 >
   <div class="pv-in">
-    <Placeholder caption={`Фото: ${p.name}`} />
+    <Placeholder caption={`Фото: ${p.name}`} photo={shot} sizes="(max-width: 900px) 100vw, 55vw" />
     <div>
       <p class="purpose">{p.purpose}</p>
       <table class="spec">
@@ -89,7 +94,8 @@ const jsonLd = {
 .spec td{border-bottom:1px solid var(--line);padding:9px 0;vertical-align:top}
 .spec td+td{text-align:right;font-family:var(--mono);white-space:nowrap;padding-left:12px}
 .pdocs{display:flex;flex-direction:column;gap:8px;margin-top:24px}
-.pdocs .st{width:100%}.pdocs .st>span{justify-content:flex-start}
+.pdocs .st{width:100%}.pdocs .st>span{justify-content:flex-start;white-space:normal;text-align:left}
+.pdocs .st{min-width:0}
 .pv-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:clamp(40px,5vw,64px)}
 .pv-list h3{font-size:18px;margin-bottom:10px}
 .pv-list ul{margin:0;padding-left:20px;font-size:16px}

@@ -1,6 +1,14 @@
 ---
 // Модальная лента фотографий. Контент — в статическом HTML, JS открывает и фильтрует.
+import { Picture, getImage } from 'astro:assets';
 import { categories, posts } from '../../data/gallery';
+import { photo } from '../../data/photos';
+
+// Для каждой публикации с фото готовим адрес большого снимка (для просмотра) заранее, при сборке
+const shots = await Promise.all(posts.map(async (p) => {
+  const ph = photo((p as { photo?: string }).photo);
+  return ph ? { ph, full: (await getImage({ src: ph.src, width: 1400, format: 'webp' })).src } : null;
+}));
 
 const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p.cat === k).length);
 ---
@@ -23,15 +31,20 @@ const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p
       </div>
       <div class="ig-grid">
         {posts.map((p, i) => (
-          <button type="button" data-g={i} data-cat={p.cat} data-title={p.title} data-text={p.text} data-tag={categories[p.cat as keyof typeof categories]} aria-label={p.title}>
-            <div class="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg>{p.title}</span></div>
+          <button type="button" data-g={i} data-cat={p.cat} data-title={p.title} data-text={p.text} data-tag={categories[p.cat as keyof typeof categories]} data-full={shots[i]?.full} data-alt={shots[i]?.ph.alt} aria-label={p.title}>
+            {shots[i] ? (
+              <div class="ph ph-img"><Picture src={shots[i]!.ph.src} alt="" formats={['avif', 'webp']} widths={[320, 640]} sizes="(max-width: 1000px) 33vw, 300px" loading="lazy" decoding="async" /></div>
+            ) : (
+              <div class="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg>{p.title}</span></div>
+            )}
           </button>
         ))}
       </div>
     </div>
     <div class="igp" id="igp" hidden>
       <div class="im">
-        <div class="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg><span data-ig="photo"></span></span></div>
+        <img class="igimg" data-ig="img" alt="" hidden />
+        <div class="ph" data-ig="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg><span data-ig="photo"></span></span></div>
         <span class="cnt" data-ig="count"></span>
         <button type="button" class="ia l" data-nv="-1" aria-label="Предыдущий пост"><svg class="ico"><use href="#i-al" /></svg></button>
         <button type="button" class="ia r" data-nv="1" aria-label="Следующий пост"><svg class="ico"><use href="#i-ar" /></svg></button>
@@ -65,6 +78,12 @@ const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p
     items.forEach((x) => x.classList.toggle('on', x === el));
     const set = (key: string, value: string) => (panel.querySelector(`[data-ig="${key}"]`)!.textContent = value);
     set('photo', `Фото: ${el.dataset.title}`);
+    const img = panel.querySelector<HTMLImageElement>('[data-ig="img"]')!;
+    const stub = panel.querySelector<HTMLElement>('[data-ig="ph"]')!;
+    const full = el.dataset.full;
+    if (full) { img.src = full; img.alt = el.dataset.alt ?? el.dataset.title ?? ''; } else { img.removeAttribute('src'); img.alt = ''; }
+    img.hidden = !full;
+    stub.hidden = !!full;
     set('title', el.dataset.title!);
     set('text', el.dataset.text!);
     set('tag', el.dataset.tag!);
@@ -158,6 +177,9 @@ const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p
 .igp[hidden]{display:none}
 .igp .im{position:relative;min-height:min(70vh,640px)}
 .igp .im .ph{position:absolute;inset:0;border-radius:0}
+.igp .im .ph[hidden]{display:none}
+.igimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#17181A;display:block}
+.igimg[hidden]{display:none}
 .igp .ia{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:rgba(255,255,255,.92);cursor:pointer;display:grid;place-items:center;z-index:2;transition:background .15s}
 .igp .ia:hover{background:var(--ink);color:#fff}
 .igp .ia.l{left:14px}.igp .ia.r{right:14px}

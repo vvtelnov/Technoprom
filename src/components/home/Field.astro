@@ -1,6 +1,8 @@
 ---
 // Две раскрывающиеся панели. Видео пока нет — на его месте фон из v5.
+import { Picture } from 'astro:assets';
 import Stamp from '../ui/Stamp.astro';
+import { photo } from '../../data/photos';
 import { panes } from '../../data/field';
 ---
 <section class="field-s" id="pole" aria-label="Завод в поле">
@@ -8,7 +10,7 @@ import { panes } from '../../data/field';
   <div class="split" id="split">
     {panes.map((f, i) => (
       <article class="pane" data-i={i}>
-        <div class="media"><div class={`bg bg${i}`}></div></div>
+        <div class="media"><div class={`bg bg${i}`}>{photo(f.image) && <Picture class="bg-img" src={photo(f.image)!.src} alt={photo(f.image)!.alt} formats={['avif', 'webp']} widths={[800, 1200, 1600, 2000]} sizes="(max-width: 800px) 100vw, 80vw" loading="lazy" decoding="async" style={photo(f.image)!.pos ? `object-position:${photo(f.image)!.pos}` : undefined} />}</div></div>
         <div class="shade"></div>
         <span class="ptag"><svg class="ico"><use href="#i-vid" /></svg>{f.photo}</span>
         <div class="cv">
@@ -88,6 +90,7 @@ import { panes } from '../../data/field';
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
 .bg0{background:radial-gradient(ellipse at 30% 70%,rgba(239,129,41,.18),transparent 55%),repeating-linear-gradient(135deg,transparent 0 13px,rgba(255,255,255,.035) 13px 14px),linear-gradient(160deg,#30333A,#121315)}
 .bg1{background:radial-gradient(ellipse at 65% 55%,rgba(255,196,120,.24),transparent 45%),repeating-linear-gradient(45deg,transparent 0 13px,rgba(255,255,255,.035) 13px 14px),linear-gradient(200deg,#36312C,#121315)}
+.bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,11,12,.88),rgba(10,11,12,.2) 60%);transition:background .5s}
 .pane.on .shade{background:linear-gradient(90deg,rgba(10,11,12,.86) 0%,rgba(10,11,12,.55) 38%,rgba(10,11,12,.05) 70%)}
 .ptag{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ltm);background:rgba(15,16,18,.8);padding:4px 8px;border:1px dashed #55575C;border-radius:4px}

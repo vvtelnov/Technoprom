@@ -15,23 +15,28 @@ export const operations = [
   },
   {
     "title": "Раскрой металла",
-    "photo": "Раскрой листа"
+    "photo": "Раскрой листа",
+    "image": "raskroj-metalla"
   },
   {
     "title": "Сварка аппаратов",
-    "photo": "Сварка обечайки"
+    "photo": "Сварка обечайки",
+    "image": "svarka-apparatov"
   },
   {
     "title": "Контроль швов",
-    "photo": "Лаборатория НК за работой"
+    "photo": "Лаборатория НК за работой",
+    "image": "kontrol-shvov"
   },
   {
     "title": "Механический цех",
-    "photo": "Токарный станок с фланцем"
+    "photo": "Токарный станок с фланцем",
+    "image": "mehanicheskij-ceh"
   },
   {
     "title": "Сборка и отгрузка",
-    "photo": "Готовый блок на погрузке"
+    "photo": "Готовый блок на погрузке",
+    "image": "sborka-otgruzka"
   }
 ];
 

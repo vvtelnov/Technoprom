@@ -1,0 +1,152 @@
+{
+ "hero-mbsnu": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#988c69"
+ },
+ "raskroj-metalla": {
+  "w": 1500,
+  "h": 2000,
+  "bg": "#0f0b09"
+ },
+ "svarka-apparatov": {
+  "w": 2000,
+  "h": 1501,
+  "bg": "#8f8783"
+ },
+ "kontrol-shvov": {
+  "w": 960,
+  "h": 1280,
+  "bg": "#716662"
+ },
+ "mehanicheskij-ceh": {
+  "w": 1333,
+  "h": 2000,
+  "bg": "#4a4c43"
+ },
+ "sborka-otgruzka": {
+  "w": 2000,
+  "h": 1351,
+  "bg": "#a1a5a4"
+ },
+ "ploshchadka-zavoda": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#838991"
+ },
+ "neftservis": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#314f81"
+ },
+ "egs-remont": {
+  "w": 1200,
+  "h": 1600,
+  "bg": "#5b4333"
+ },
+ "egs-stranica": {
+  "w": 1500,
+  "h": 2000,
+  "bg": "#584d3b"
+ },
+ "zra-glavnoe": {
+  "w": 1500,
+  "h": 2000,
+  "bg": "#6b696c"
+ },
+ "kran-sharovoj": {
+  "w": 1500,
+  "h": 2000,
+  "bg": "#4c4948"
+ },
+ "klapan-zaporno-reguliruyushchij": {
+  "w": 864,
+  "h": 1150,
+  "bg": "#55576a"
+ },
+ "zadvizhka-klinovaya": {
+  "w": 986,
+  "h": 914,
+  "bg": "#c8c9c7"
+ },
+ "kran-trekhkhodovoj": {
+  "w": 1500,
+  "h": 2000,
+  "bg": "#baa38a"
+ },
+ "mbsnu": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#6981a1"
+ },
+ "pkios": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#646a71"
+ },
+ "mupn": {
+  "w": 2000,
+  "h": 824,
+  "bg": "#abbfc4"
+ },
+ "mupsv": {
+  "w": 1280,
+  "h": 573,
+  "bg": "#aec4d3"
+ },
+ "mdns": {
+  "w": 720,
+  "h": 960,
+  "bg": "#86929c"
+ },
+ "ispytaniya-gfu": {
+  "w": 2000,
+  "h": 1497,
+  "bg": "#878772"
+ },
+ "otgruzka-samarainvest": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#7e7d7e"
+ },
+ "brigada-naliv": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#3273ae"
+ },
+ "obechajka": {
+  "w": 960,
+  "h": 1280,
+  "bg": "#5e5b59"
+ },
+ "uzel-uchyota": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#656640"
+ },
+ "svarka-obechajki": {
+  "w": 1500,
+  "h": 2000,
+  "bg": "#333f45"
+ },
+ "blok-naliva": {
+  "w": 1500,
+  "h": 2000,
+  "bg": "#6e5251"
+ },
+ "ustanovka-na-kuste": {
+  "w": 2000,
+  "h": 1500,
+  "bg": "#908869"
+ },
+ "konstruktorskoe-byuro": {
+  "w": 2000,
+  "h": 1333,
+  "bg": "#8a857c"
+ },
+ "otgruzka-novyj-region": {
+  "w": 1231,
+  "h": 695,
+  "bg": "#90a8b5"
+ }
+}

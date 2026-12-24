@@ -1,5 +1,7 @@
 ---
+import Placeholder from './Placeholder.astro';
 import { productUrl, type Product } from '../../data/content';
+import { photo } from '../../data/photos';
 
 interface Props {
   product: Product;
@@ -9,7 +11,7 @@ const p = product.data;
 ---
 <a class="pc gp" href={productUrl(product)}>
   <span class="grip"></span>
-  <div class="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg>фото</span></div>
+  <Placeholder caption="фото" photo={photo(p.photo)} sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 420px" widths={[480, 800, 1200]} />
   <div class="pb">
     <div class="code">{p.code}</div>
     <h3>{p.name}: {p.fullName.toLowerCase()}</h3>

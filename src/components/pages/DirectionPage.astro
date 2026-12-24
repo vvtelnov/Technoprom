@@ -6,6 +6,7 @@ import ProductCard from '../ui/ProductCard.astro';
 import Placeholder from '../ui/Placeholder.astro';
 import Stamp from '../ui/Stamp.astro';
 import { getProducts } from '../../data/content';
+import { photo } from '../../data/photos';
 
 interface Props {
   id: 'ustanovki' | 'zra' | 'egs' | 'neftservis';
@@ -64,7 +65,7 @@ const cta = catalog
           <h2>Что делаем</h2>
           <ul>{d.services?.map((s, i) => <li><b>{String(i + 1).padStart(2, '0')}</b>{s}</li>)}</ul>
         </div>
-        <Placeholder caption={d.photoCaption ?? 'Фото'} />
+        <Placeholder caption={d.photoCaption ?? 'Фото'} photo={photo(d.photo)} sizes="(max-width: 1000px) 100vw, 50vw" />
       </div>
       <h2>Как работаем</h2>
       <ol class="steps">{d.steps?.map((s) => <li>{s}</li>)}</ol>

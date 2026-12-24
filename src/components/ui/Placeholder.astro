@@ -1,21 +1,28 @@
 ---
-// Заглушка фото/рендера. Когда появится картинка, достаточно передать src и alt.
+// Фото или заглушка. Есть photo — показываем снимок в том же контейнере .ph (размеры и обрезка заданы
+// классами места), нет — заглушку с подписью, как в v5. Подмена заглушки на фото — правкой данных.
 import { Picture } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import type { Photo } from '../../data/photos';
 
 interface Props {
   caption: string;
-  src?: ImageMetadata;
-  alt?: string;
-  /** Светлый блок «Фото появится позже» */
+  photo?: Photo;
+  /** Светлый блок «Фото появится позже» (когда фото нет) */
   soon?: boolean;
   dark?: boolean;
   class?: string;
+  sizes?: string;
+  widths?: number[];
+  /** Первый экран: загрузить сразу и с высоким приоритетом */
+  eager?: boolean;
 }
-const { caption, src, alt = caption, soon, dark, class: cls } = Astro.props;
+const { caption, photo, soon, dark, class: cls, sizes = '(max-width: 900px) 100vw, 50vw', widths = [480, 800, 1200, 1600], eager } = Astro.props;
+const style = photo ? [photo.fit === 'contain' ? `background:${photo.bg}` : '', photo.pos && photo.fit !== 'contain' ? `--pos:${photo.pos}` : ''].filter(Boolean).join(';') : '';
 ---
-{src ? (
-  <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[640, 1200, src.width]} sizes="(max-width: 900px) 100vw, 60vw" class:list={['pic', cls]} />
+{photo ? (
+  <div class:list={['ph', 'ph-img', { contain: photo.fit === 'contain' }, cls]} style={style || undefined}>
+    <Picture src={photo.src} alt={photo.alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
+  </div>
 ) : soon ? (
   <div class:list={['ph', 'ph-l', cls]}>
     <div class="soon">

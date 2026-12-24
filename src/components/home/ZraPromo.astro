@@ -1,6 +1,7 @@
 ---
 import Stamp from '../ui/Stamp.astro';
 import Placeholder from '../ui/Placeholder.astro';
+import { photo } from '../../data/photos';
 ---
 <section class="zra-s" id="zra-main" data-toc="ЗРА">
   <div class="zra-t">
@@ -12,7 +13,7 @@ import Placeholder from '../ui/Placeholder.astro';
     </div>
     <div class="zsq"><div>Исполнение под вашу среду</div><div>Своё производство в Оренбурге</div><div>Ремонт своими бригадами</div></div>
   </div>
-  <Placeholder caption="Фото: шаровые краны крупным планом" class="zra-img" />
+  <Placeholder caption="Фото: шаровые краны крупным планом" photo={photo('zra-glavnoe')} class="zra-img" sizes="(max-width: 900px) 100vw, 56vw" />
 </section>
 
 <style is:global>

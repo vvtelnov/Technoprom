@@ -22,6 +22,8 @@ const products = defineCollection({
     questionnaire: z.string().optional(),
     datasheet: z.string().optional(),
     drawing: z.string().optional(),
+    /** ключ фото из src/data/photos.ts */
+    photo: z.string().optional(),
     published: z.boolean(),
   }),
 });
@@ -39,6 +41,8 @@ const directions = defineCollection({
     services: z.array(z.string()).optional(),
     steps: z.array(z.string()).optional(),
     photoCaption: z.string().optional(),
+    /** ключ фото из src/data/photos.ts */
+    photo: z.string().optional(),
   }),
 });
 

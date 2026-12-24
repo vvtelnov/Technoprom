@@ -12,7 +12,8 @@
     "check": "astro check",
     "test": "playwright test",
     "bake-map": "node scripts/bake-map.ts",
-    "prices": "node scripts/prices-from-xlsx.mjs"
+    "prices": "node scripts/prices-from-xlsx.mjs",
+    "photos": "node scripts/import-photos.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

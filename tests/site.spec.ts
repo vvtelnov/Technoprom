@@ -254,3 +254,52 @@ test.describe('замечания по сайту', () => {
     await expect(logo).toHaveCSS('border-top-width', '0px');
   });
 });
+
+test.describe('фотографии', () => {
+  test('фото стоят в HTML главной без JavaScript, у каждого есть alt', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('.hero img.poster')).toHaveCount(1);
+    await expect(page.locator('#proizvodstvo .op img')).toHaveCount(5);
+    await expect(page.locator('#proizvodstvo .visit img')).toHaveCount(1);
+    await expect(page.locator('#pole img.bg-img')).toHaveCount(2);
+    await expect(page.locator('#zra-main img')).toHaveCount(1);
+    await expect(page.locator('#novosti .post img')).toHaveCount(5);
+    const noAlt = await page.locator('main img:not([alt]), main img[alt=""]:not(.igimg)').evaluateAll((l) => l.filter((i) => !i.closest('[data-g]')).length);
+    expect(noAlt).toBe(0);
+    await ctx.close();
+  });
+
+  test('кран трёхходовой показан целиком, остальные страницы изделий с фото', async ({ page }) => {
+    await page.goto('/zra/kran-sharovoj-trekhkhodovoj/');
+    await expect(page.locator('.pv-in .ph-img.contain img')).toHaveCount(1);
+    await page.goto('/oborudovanie/mbsnu/');
+    await expect(page.locator('.pv-in .ph-img img')).toHaveCount(1);
+    await page.goto('/egs/');
+    await expect(page.locator('.svc .ph-img img')).toHaveCount(1);
+    await page.goto('/neftservis/');
+    await expect(page.locator('.svc .ph-img img')).toHaveCount(1);
+  });
+
+  test('в галерее у публикации с фото открывается большой снимок', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#galbtn').first().click();
+    await page.locator('#m-ig [data-g]').first().click();
+    const img = page.locator('#igp [data-ig="img"]');
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(300);
+    // у публикации без фото остаётся заглушка
+    await page.locator('#m-ig [data-g]').nth(12).click();
+    await expect(img).toBeHidden();
+    await expect(page.locator('#igp [data-ig="ph"]')).toBeVisible();
+  });
+
+  test('главная и страница крана на 390 px без горизонтальной прокрутки с фото', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const u of ['/', '/zra/', '/oborudovanie/', '/zra/kran-sharovoj-trekhkhodovoj/']) {
+      await page.goto(u);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), u).toBeLessThanOrEqual(390);
+    }
+  });
+});

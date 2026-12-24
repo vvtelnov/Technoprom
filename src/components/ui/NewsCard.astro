@@ -1,5 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Placeholder from './Placeholder.astro';
+import { photo } from '../../data/photos';
 
 interface Props {
   news: CollectionEntry<'news'>;
@@ -8,7 +10,7 @@ const { id, data } = Astro.props.news;
 ---
 <article class="post gp" tabindex={data.published ? undefined : 0}>
   <span class="grip"></span>
-  <div class="ph"><span class="cap"><svg class="ico"><use href="#i-cam" /></svg>фото</span></div>
+  <Placeholder caption="фото" photo={photo(data.photos[0])} sizes="(max-width: 600px) 86vw, (max-width: 1100px) 45vw, 400px" widths={[480, 800, 1200]} />
   <div class="pb">
     <time class={data.date ? undefined : 'tbd'}>{data.date ?? 'дд.мм.2026'}{!data.published && ' · пример'}</time>
     <h3>{data.published ? <a href={`/novosti/${id}/`}>{data.title}</a> : data.title}</h3>

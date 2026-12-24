@@ -1,6 +1,10 @@
 ---
-// Пока нет видео — SVG-постер из v5 и метка «Здесь будет видео»
+// Пока нет видео — вместо него фото первого ролика («МБСНУ в работе») и метка «Здесь будет видео»
+import { Picture } from 'astro:assets';
 import Stamp from '../ui/Stamp.astro';
+import { photo } from '../../data/photos';
+
+const shot = photo('hero-mbsnu');
 
 const dirs = [
   { href: '/oborudovanie/', label: 'Установки' },
@@ -11,12 +15,7 @@ const dirs = [
 ---
 <section class="hero" aria-label="О заводе">
   <div class="hv">
-    <svg class="poster" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><radialGradient id="hl" cx="62%" cy="30%" r="70%"><stop offset="0" stop-color="#3A3C41"/><stop offset="1" stop-color="#16171A"/></radialGradient></defs>
-      <rect width="1600" height="900" fill="url(#hl)"/>
-      <g fill="none" stroke="#4A4C51" stroke-width="1.3"><path d="M0 900L700 400M1600 900L900 400M360 900L760 400M1240 900L840 400M0 760L700 400M1600 760L900 400"/><path d="M700 400H900M640 430H960M540 490H1060M380 590H1220M100 790H1500"/><path d="M180 0V790M280 0V700M1420 0V790M1320 0V700M450 60V560M1150 60V560M560 140V480M1040 140V480M630 190V430M970 190V430"/><path d="M0 140H1600M120 185H1480M360 240H1240M520 280H1080"/><path d="M790 185V380M810 185V380M776 380h48v22h-48z"/></g>
-      <g stroke="#7A7D83" stroke-width="1.6" fill="#26272B"><path d="M560 610h480a64 64 0 0 1 0 128H560a64 64 0 0 1 0-128z"/><ellipse cx="560" cy="674" rx="26" ry="64"/><path d="M640 738l-22 54h96l-22-54M960 738l-22 54h96l-22-54" fill="none"/><path d="M800 610v-40h28v40M700 610v-22h18v22" fill="none"/></g>
-    </svg>
+    {shot ? <Picture class="poster" src={shot.src} alt={shot.alt} formats={['avif', 'webp']} widths={[800, 1200, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" /> : <svg class="poster" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1600" height="900" fill="#16171A"/></svg>}
     <div class="scrim"></div>
     <span class="vtag"><svg class="ico"><use href="#i-vid" /></svg>Здесь будет видео 1920×1080</span>
     <div class="htxt">
