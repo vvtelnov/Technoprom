@@ -17,7 +17,7 @@ const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p
   <div class="igw">
     <div class="ig">
       <div class="ig-h">
-        <div class="ava">ТХП</div>
+        <div class="ava"><svg class="ava-mk" viewBox="119 44 151 68" fill="#F49227" aria-hidden="true" focusable="false"><path d="M149 46H240L242 48V80L240 82H231L229 80V60.5L227.5 59H161.5L160 60.5V80L158 82H149L147 80V48Z"/><path d="M121 85Q121 84 122 84H176Q190 84 194.5 96Q199 84 213 84H267Q268 84 268 85L254 97H217C211 97 206 99 204 102L201 109L200 110H189L188 109L185 102C183 99 178 97 172 97H135Z"/></svg></div>
         <div>
           <h3>tehnoprom.zavod</h3>
           <div class="stats"><span><b>{posts.length}</b> публикаций</span><span>Оренбург</span></div>
@@ -50,7 +50,7 @@ const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p
         <button type="button" class="ia r" data-nv="1" aria-label="Следующий пост"><svg class="ico"><use href="#i-ar" /></svg></button>
       </div>
       <div class="igp-t">
-        <div class="ah"><span class="ava">ТХП</span>tehnoprom.zavod<button type="button" class="xp" data-xp aria-label="Закрыть пост"><svg class="ico"><use href="#i-x" /></svg></button></div>
+        <div class="ah"><span class="ava"><svg class="ava-mk" viewBox="119 44 151 68" fill="#F49227" aria-hidden="true" focusable="false"><path d="M149 46H240L242 48V80L240 82H231L229 80V60.5L227.5 59H161.5L160 60.5V80L158 82H149L147 80V48Z"/><path d="M121 85Q121 84 122 84H176Q190 84 194.5 96Q199 84 213 84H267Q268 84 268 85L254 97H217C211 97 206 99 204 102L201 109L200 110H189L188 109L185 102C183 99 178 97 172 97H135Z"/></svg></span>tehnoprom.zavod<button type="button" class="xp" data-xp aria-label="Закрыть пост"><svg class="ico"><use href="#i-x" /></svg></button></div>
         <div class="tx"><span class="tg" data-ig="tag"></span><b data-ig="title"></b><p data-ig="text"></p><time class="tbd">дата появится позже</time></div>
       </div>
     </div>
@@ -152,12 +152,15 @@ const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p
 @keyframes pop{from{opacity:0;transform:translateY(-6px)}}
 .modal{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,40px)}
 .modal.open{display:flex;animation:pop .24s ease-out}
-.igx{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:4px;border:1px solid #55575C;background:rgba(23,24,26,.9);color:#fff;cursor:pointer;display:grid;place-items:center;z-index:3}
+.igx{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:4px;border:1px solid var(--ink);background:var(--acc);color:var(--onacc);cursor:pointer;display:grid;place-items:center;z-index:5;box-shadow:0 4px 16px rgba(0,0,0,.45);transition:background-color .15s}
+.igx:hover{background:var(--acch)}
+.igx:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .modal#m-ig{justify-content:flex-start;align-items:stretch}
 .igw{display:flex;gap:clamp(16px,2vw,32px);align-items:center;width:100%;min-height:0}
 .ig{flex:0 0 min(940px,48vw);align-self:stretch;overflow:auto;background:var(--surface);border-radius:8px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
 .ig-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center;padding:clamp(20px,3vw,40px) clamp(20px,3vw,48px) clamp(16px,2vw,28px)}
-.ava{width:clamp(72px,9vw,120px);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--g1);color:#fff;font:700 clamp(16px,1.6vw,22px) var(--sans);letter-spacing:.04em;flex:none}
+.ava{width:clamp(72px,9vw,120px);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--g1);flex:none}
+.ava-mk{width:62%;height:auto;display:block}
 .ig-h h3{font-size:22px}
 .ig-h .stats{display:flex;gap:24px;margin:8px 0;font-size:15px}.ig-h .stats b{font-weight:600}
 .ig-h p{font-size:15px;color:var(--muted);max-width:52ch}
@@ -186,7 +189,7 @@ const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p
 .igp .cnt{position:absolute;top:14px;left:14px;font:500 13px var(--mono);background:rgba(23,24,26,.75);color:#fff;padding:3px 8px;border-radius:4px;z-index:2}
 .igp-t{display:flex;flex-direction:column;min-height:0}
 .igp-t .ah{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
-.igp-t .ah .ava{width:36px;font-size:11px}
+.igp-t .ah .ava{width:36px}
 .igp-t .ah .xp{margin-left:auto;width:40px;height:40px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
 .igp-t .ah .xp:hover{color:var(--ink)}
 .igp-t .tx{padding:18px;font-size:15px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:auto}
@@ -194,5 +197,5 @@ const count = (k: string) => (k === 'all' ? posts.length : posts.filter((p) => p
 .igp-t time{font:500 13px var(--mono);color:var(--tbd)}
 @media(max-width:1000px){.ig{flex-basis:100%}.igp{position:fixed;inset:12px;max-width:none;max-height:none;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;z-index:4}.igp .im{min-height:0}.ig-grid{gap:2px;padding:2px}}
 .ig-grid button[hidden]{display:none}
-.modal.gridbg{background-color:rgba(23,24,26,.96)}
+.modal.gridbg{background-color:var(--g1)}
 </style>
