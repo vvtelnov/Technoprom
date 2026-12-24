@@ -168,11 +168,11 @@ test.describe('прайс-лист ЗРА', () => {
     await expect(page.locator('#pl-q')).toBeFocused();
     await page.locator('#pl-q').fill('кшф 100 16 нерж');
     await page.keyboard.press('Enter');
-    const cell = page.locator('#list-kshf .pl-scroll[data-m="2"] button[data-cell="2|100|1"]');
+    const cell = page.locator('#list-kshf .pl-scroll[data-m="2"] button[data-cell="2|100|0"]');
     await expect(cell).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.pl-selbar')).toBeVisible();
-    await expect(page.locator('.pl-selbar')).toContainText('КШФ DN 100 PN 16,0');
-    await expect(page.locator('.pl-selbar')).toContainText(/840\s300/);
+    await expect(page.locator('.pl-selbar')).toContainText('КШФ DN 100 PN 1,6');
+    await expect(page.locator('.pl-selbar')).toContainText(/328\s100/);
   });
 
   test('запрос: добавить позицию, панель считает итог', async ({ page }) => {

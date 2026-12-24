@@ -33,13 +33,19 @@ import { site } from '../../data/site';
   const eqBtn = document.getElementById('eqbtn')!;
   const eqPop = document.getElementById('eqpop')!;
 
-  const setHH = () => document.documentElement.style.setProperty('--hh', `${hdr.offsetHeight}px`);
+  const setHH = () => {
+    const st = document.documentElement.style;
+    st.setProperty('--hh', `${hdr.offsetHeight}px`);
+    // на телефоне меню шапки раскрыто поверх страницы: список оборудования начинается под ним
+    st.setProperty('--navh', getComputedStyle(nav).position === 'absolute' ? `${nav.offsetHeight}px` : '0px');
+  };
   setHH();
   addEventListener('resize', setHH);
 
   const setMenu = (open: boolean) => {
     eqPop.classList.toggle('open', open);
     eqBtn.setAttribute('aria-expanded', String(open));
+    setHH();
   };
   const setNav = (open: boolean) => {
     nav.classList.toggle('open', open);
@@ -92,6 +98,8 @@ import { site } from '../../data/site';
     .nav{display:none}
     .burger{display:block}
     .nav.open{display:flex;position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--g1);padding:8px 16px 16px;border-top:1px solid #333}
+    /* список оборудования открыт: в меню остаётся одна строка «Оборудование» */
+    .nav.open:has(#eqbtn[aria-expanded=true]) a:not(#eqbtn){display:none}
     /* без JS меню видно всегда */
     :global(.no-js) .hdr{position:static}
     :global(.no-js) .hdr-in{height:auto;flex-wrap:wrap;padding-block:12px}

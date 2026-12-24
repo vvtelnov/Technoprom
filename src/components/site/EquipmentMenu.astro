@@ -46,7 +46,7 @@ const services = [
 </div>
 
 <style>
-  .pop{position:fixed;left:0;right:0;top:var(--hh);z-index:55;color:var(--lt);padding:clamp(24px,3vw,44px) var(--g) clamp(28px,3vw,48px);display:none;box-shadow:0 24px 64px rgba(0,0,0,.4);max-height:calc(100svh - var(--hh));overflow:auto}
+  .pop{position:fixed;left:0;right:0;top:calc(var(--hh) + var(--navh,0px));z-index:55;color:var(--lt);padding:clamp(24px,3vw,44px) var(--g) clamp(28px,3vw,48px);display:none;box-shadow:0 24px 64px rgba(0,0,0,.4);max-height:calc(100svh - var(--hh) - var(--navh,0px));overflow:auto}
   .pop.open{display:block;animation:pop .22s ease-out}
   @keyframes pop{from{opacity:0;transform:translateY(-6px)}}
   .pop-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:clamp(14px,1.6vw,24px);max-width:1440px;margin:auto;align-items:start}
@@ -64,5 +64,6 @@ const services = [
   .big{font-size:20px;color:#fff;margin:0}
   .tz p:not(.h){color:#CFCCC5;font-size:15px}
   @media(max-width:1000px){.pop-in{grid-template-columns:1fr 1fr}}
+  @media(max-width:700px){.pop{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
   @media(max-width:560px){.pop-in{grid-template-columns:1fr}}
 </style>

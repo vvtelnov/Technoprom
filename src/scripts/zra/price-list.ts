@@ -4,7 +4,7 @@ import { FAMILIES as F, MATERIALS as M, PN, PNL, ALL_DN, rowsOf, rowOf, cell, pr
 
 type Sel = { f: number; dn: number; p: number | null } | null;
 type Item = { m: number; c: string; dn: number; p: number; q: number };
-type Parsed = { fam: string | null; ty: string | null; cn: string | null; mat: number | null; dn: number | null; pn: number | null; pi: number | null; bad: string[]; any: boolean };
+type Parsed = { fam: string | null; ty: string | null; cn: string | null; mat: number | null; dn: number | null; pn: number | null; pnRaw: string | null; pi: number | null; bad: string[]; any: boolean };
 type Hit = { m: number; f: number; dn: number; p: number | null };
 
 const EMAIL = 'sale@tehnoprom.info';
@@ -28,29 +28,36 @@ const WORDS: [RegExp, Partial<Parsed> & { skip?: 1 }][] = [
   [/^(сталь|ст|клиновая|клиновые|клиновой|шаровой|шаровые|и|для|до|с)$/, { skip: 1 }],
 ];
 export function parse(q: string): Parsed {
-  const o: Parsed = { fam: null, ty: null, cn: null, mat: null, dn: null, pn: null, pi: null, bad: [], any: false };
+  const o: Parsed = { fam: null, ty: null, cn: null, mat: null, dn: null, pn: null, pnRaw: null, pi: null, bad: [], any: false };
+  // Давление: число без единиц — обозначение PN по ГОСТ 26349-84 (PN 16 = 1,6 МПа), МПа = число / 10.
+  // Число с «МПа» или с дробной частью («1,6», «16,0») — уже мегапаскали. Дробную часть смотрим по исходной строке.
+  let pnLabel = '';
+  const setP = (raw: string, unitMpa: boolean, prefixed: boolean) => {
+    const frac = raw.includes('.'); o.pn = unitMpa || frac ? +raw : +raw / 10; o.pnRaw = unitMpa || frac ? null : raw;
+    pnLabel = (prefixed ? 'PN ' : '') + raw.replace('.', ',') + (unitMpa ? ' МПа' : '');
+  };
   const s = q.toLowerCase().replace(/ё/g, 'е').replace(/(\d),(\d)/g, '$1.$2').replace(/(dn|ду|du|pn|ру|py)\s*(\d)/g, '$1$2').replace(/(\d)\s*(мпа|mpa)/g, '$1мпа');
-  const tk = s.split(/[\s,;/]+/).filter(Boolean), nums: number[] = [];
+  const tk = s.split(/[\s,;/]+/).filter(Boolean), nums: string[] = [];
   for (let i = 0; i < tk.length; i++) {
     const t = tk[i]; o.any = true; let m: RegExpMatchArray | null;
     if ((m = t.match(/^(?:dn|ду|du)(\d+)$/))) { o.dn = +m[1]; continue; }
-    if ((m = t.match(/^(?:pn|ру|py)(\d+(?:\.\d+)?)$/) || t.match(/^(\d+(?:\.\d+)?)мпа$/))) { o.pn = +m[1]; continue; }
+    if ((m = t.match(/^(?:pn|ру|py)(\d+(?:\.\d+)?)(мпа)?$/))) { setP(m[1], !!m[2], true); continue; }
+    if ((m = t.match(/^(\d+(?:\.\d+)?)мпа$/))) { setP(m[1], true, false); continue; }
     if (/^(dn|ду|du)$/.test(t) && /^\d+$/.test(tk[i + 1] ?? '')) { o.dn = +tk[++i]; continue; }
-    if (/^(pn|ру|py)$/.test(t) && /^\d/.test(tk[i + 1] ?? '')) { o.pn = parseFloat(tk[++i]); continue; }
+    if (/^(pn|ру|py)$/.test(t) && /^\d+(\.\d+)?(мпа)?$/.test(tk[i + 1] ?? '')) { const n = tk[++i].match(/^(\d+(?:\.\d+)?)(мпа)?$/)!; setP(n[1], !!n[2], true); continue; }
     if (t === 'мпа') continue;
-    if (/^\d+(\.\d+)?$/.test(t)) { nums.push(+t); continue; }
+    if (/^\d+(\.\d+)?$/.test(t)) { nums.push(t); continue; }
     const w = WORDS.find(([r]) => r.test(t));
     if (w) { const v = w[1]; if (v.skip) continue; if (v.fam) o.fam = v.fam; if (v.ty && !o.ty) o.ty = v.ty; if (v.cn) o.cn = v.cn; if (v.mat != null) o.mat = v.mat; continue; }
     o.bad.push(t);
   }
-  for (const v of nums) {
-    if (!Number.isInteger(v)) { if (o.pn == null) o.pn = v; else o.bad.push(String(v)); continue; }
-    if (o.dn == null && ALL_DN.includes(v)) { o.dn = v; continue; }
-    if (o.pn == null && (PN as readonly number[]).includes(v)) { o.pn = v; continue; }
-    o.bad.push(String(v));
+  for (const r of nums) {
+    if (o.dn == null && /^\d+$/.test(r) && ALL_DN.includes(+r)) { o.dn = +r; continue; }
+    if (o.pn == null) { setP(r, false, false); continue; }
+    o.bad.push(r);
   }
-  o.pi = o.pn == null ? null : (PN as readonly number[]).indexOf(o.pn);
-  if (o.pn != null && o.pi! < 0) { o.bad.push('PN ' + o.pn); o.pn = null; o.pi = null; }
+  o.pi = o.pn == null ? null : (PN as readonly number[]).findIndex(x => Math.abs(x - o.pn!) < 1e-9);
+  if (o.pn != null && o.pi! < 0) { o.bad.push(pnLabel); o.pn = null; o.pnRaw = null; o.pi = null; }
   if (o.fam) { const x = F[FI[o.fam]]; o.ty = x.t; o.cn = x.cn; }
   return o;
 }
@@ -138,7 +145,7 @@ export function init(root: HTMLElement | null = document.querySelector('.pl')) {
     if (!o.any) return '';
     const a: string[] = [];
     if (o.fam) a.push(o.fam); else { if (o.ty) a.push(TY[o.ty]); if (o.cn) a.push(CN[o.cn] + ' присоед.'); }
-    if (o.dn != null) a.push('DN ' + o.dn); if (o.pi != null) a.push(`PN ${PNL[o.pi]} МПа`); if (o.mat != null) a.push(M[o.mat].k);
+    if (o.dn != null) a.push('DN ' + o.dn); if (o.pi != null) a.push(o.pnRaw ? `PN ${o.pnRaw} = ${PNL[o.pi]} МПа` : `PN ${PNL[o.pi]} МПа`); if (o.mat != null) a.push(M[o.mat].k);
     return `<span class="pl-lbl">Распознано:</span>` + (a.length ? a.map(x => `<span class="p">${esc(x)}</span>`).join('') : '<span class="pl-lbl">ничего</span>') + o.bad.map(x => `<span class="u" title="Не распознано">${esc(x)}</span>`).join('');
   };
   function renderSug(open = true) {
@@ -152,8 +159,8 @@ export function init(root: HTMLElement | null = document.querySelector('.pl')) {
     const top = HS.slice(0, 8);
     sug.innerHTML = `<div class="pl-sug-h"><span>Найдено позиций: <b>${HS.length}</b></span><span>↑↓ выбрать · Enter открыть</span></div>` + (top.length ? top.map((h, i) => {
       const r = rowOf(h.m, h.f, h.dn)!; let pv: string;
-      if (h.p != null) pv = `${rub(cell(r, h.p)![S.mode])}<small>PN ${PNL[h.p]}</small>`;
-      else { const js = [0, 1, 2, 3].filter(j => cell(r, j)); pv = `от ${rub(Math.min(...js.map(j => cell(r, j)![S.mode])))}<small>PN ${PNL[js[0]]}–${PNL[js[js.length - 1]]}</small>`; }
+      if (h.p != null) pv = `${rub(cell(r, h.p)![S.mode])}<small>${PNL[h.p]} МПа</small>`;
+      else { const js = [0, 1, 2, 3].filter(j => cell(r, j)); pv = `от ${rub(Math.min(...js.map(j => cell(r, j)![S.mode])))}<small>${PNL[js[0]]}–${PNL[js[js.length - 1]]} МПа</small>`; }
       return `<div class="pl-sg${i === 0 ? ' on' : ''}" role="option" data-i="${i}"><div><b>${esc(desig(h.f, h.dn, h.p))}</b><small>${esc(F[h.f].n)} · ${esc(M[h.m].k)}</small></div><div class="pr">${pv}</div>${h.p != null ? `<button class="add" type="button" data-add="${i}" aria-label="Добавить в запрос">+</button>` : '<span></span>'}</div>`;
     }).join('') : `<div class="pl-none">Такой позиции нет в прайс-листе. Пришлите ТЗ на ${EMAIL}: изготовим по опросному листу.</div>`);
     if (open) { sug.hidden = false; q.setAttribute('aria-expanded', 'true'); }
