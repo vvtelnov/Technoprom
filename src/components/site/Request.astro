@@ -13,8 +13,6 @@ import { site } from '../../data/site';
         <a href={site.phoneHref}><svg class="ico"><use href="#i-ph" /></svg>{site.phone}</a>
         <a href={`mailto:${site.email}`} data-copy={site.email}><svg class="ico"><use href="#i-mail" /></svg>{site.email}</a>
       </div>
-      <h3>Опросные листы, если удобно</h3>
-      <Questionnaires />
     </div>
     <div class="box">
       {site.yandexFormSrc ? (
@@ -26,6 +24,10 @@ import { site } from '../../data/site';
           <Stamp href={site.mailtoTz} id="tz-mail">Написать письмо</Stamp>
         </>
       )}
+    </div>
+    <div class="req-q">
+      <h3>Опросные листы, если удобно</h3>
+      <Questionnaires />
     </div>
   </div>
 </section>
@@ -41,7 +43,7 @@ import { site } from '../../data/site';
 
 <style is:global>
 .req-s{background:var(--g1);color:var(--lt);padding:clamp(56px,6vw,104px) var(--g) clamp(48px,5vw,80px)}
-.req-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,96px);max-width:1440px;margin:0 auto}
+.req-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto 1fr;column-gap:clamp(24px,5vw,96px);max-width:1440px;margin:0 auto}
 .req-s h2{font-size:clamp(30px,3.2vw,52px)}
 .req-s .sub{color:var(--ltm);margin:16px 0 24px;font-size:17px;max-width:52ch}
 .cl2{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
@@ -54,5 +56,6 @@ import { site } from '../../data/site';
 .box{background:var(--g2);padding:clamp(20px,3vw,40px);border-radius:8px;display:flex;flex-direction:column;gap:16px;align-items:flex-start;align-self:start}
 .box h3{font-size:22px}
 .box iframe{width:100%;min-height:640px;border:0}
-@media(max-width:900px){.req-in{grid-template-columns:1fr}}
+.req-in>.box{grid-column:2;grid-row:1/span 2}
+@media(max-width:900px){.req-in{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.req-in>.box{grid-column:1;grid-row:auto;margin-bottom:32px;align-self:stretch}}
 </style>

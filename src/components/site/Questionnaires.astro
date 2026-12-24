@@ -20,4 +20,5 @@ const items = (await getProducts()).filter((p) => p.data.direction === 'ust' && 
 .ol .st{align-self:center}
 .lp-body .ols{border-top:1.5px solid var(--ink)}
 .lp-body .ol{border-color:var(--line)}
+@media(max-width:560px){.ols .ol{flex-direction:column;align-items:flex-start;gap:10px}.ols .ol .st{align-self:flex-start}}
 </style>

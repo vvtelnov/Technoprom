@@ -13,7 +13,15 @@
 .pl-mono{font-family:var(--fm)}
 .pl-tbd{color:var(--tb2);text-decoration:underline dotted;text-underline-offset:4px}
 .pl-scroll{overflow-x:auto}
-
+@media(max-width:640px){
+.pl-scroll[data-over]::before{content:"Ещё давления: листайте таблицу вбок →";display:block;font-size:13px;color:var(--mu);padding:4px 0}
+.pl-scroll[data-more]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.pl .pl-mx{border-collapse:separate;border-spacing:0}
+.pl .pl-mx th:first-child{position:sticky;left:0;z-index:1;background:var(--sf);padding-right:8px;font-size:13px}
+.pl .pl-mx thead th{padding-inline:6px}
+.pl .pl-mx thead th:first-child{white-space:normal;padding-left:0}
+.pl .pl-mx td button{font-size:13px;padding:0 6px}
+}
 /* опт / розница и исполнение переключаются атрибутами на .pl */
 .pl[data-mode="o"] .r,.pl[data-mode="r"] .o{display:none}
 .pl[data-mat="0"] [data-m]:not([data-m="0"]),.pl[data-mat="1"] [data-m]:not([data-m="1"]),.pl[data-mat="2"] [data-m]:not([data-m="2"]){display:none}

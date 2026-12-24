@@ -58,8 +58,10 @@ const fams = codes.map((c) => FAMILIES.findIndex((x) => x.c === c)).filter((f) =
 )}
 
 <script>
+  import { scrollHint } from '../../scripts/zra/scroll-hint';
   const root = document.getElementById('ceny');
   if (root) {
+    scrollHint(root.querySelectorAll<HTMLElement>('.pp-sc'));
     const KEY = 'thp-zra-';
     const read = (k: string) => { try { const v = localStorage.getItem(KEY + k); return v == null ? null : JSON.parse(v); } catch { return null; } };
     const write = (k: string, v: unknown) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* приватный режим */ } };
@@ -109,6 +111,14 @@ const fams = codes.map((c) => FAMILIES.findIndex((x) => x.c === c)).filter((f) =
 .pp-tbl th:first-child{text-align:left;font-family:var(--mono);font-weight:500;padding-left:0}
 .pp-tbl td{font-family:var(--mono)}
 .pp-tbl td.na{color:var(--tbd)}
+@media(max-width:640px){
+.pp-sc[data-over]::before{content:"Ещё давления: листайте таблицу вбок →";display:block;font-size:13px;color:var(--muted);padding:4px 0}
+.pp-sc[data-more]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.pp-tbl{min-width:0;font-size:13px;border-collapse:separate;border-spacing:0}
+.pp-tbl th,.pp-tbl td{padding:9px 6px;line-height:20px}
+.pp-tbl th:first-child{position:sticky;left:0;z-index:1;background:var(--ground);padding-right:8px}
+.pp-tbl thead th:first-child{white-space:normal}
+}
 .pp .r{display:none}
 .pp[data-mode="r"] .o{display:none}
 .pp[data-mode="r"] .r{display:inline}

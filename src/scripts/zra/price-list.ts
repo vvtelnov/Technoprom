@@ -1,6 +1,7 @@
 // Прайс-лист ЗРА, вариант B: поиск, выбор цены, переключатели, список «Запрос».
 // Таблицы уже лежат в HTML (PriceSheet.astro); скрипт только добавляет поведение.
 import { FAMILIES as F, MATERIALS as M, PN, PNL, ALL_DN, rowsOf, rowOf, cell, price, rub, desig, slug } from '../../data/zra/catalog';
+import { scrollHint } from './scroll-hint';
 
 type Sel = { f: number; dn: number; p: number | null } | null;
 type Item = { m: number; c: string; dn: number; p: number; q: number };
@@ -224,6 +225,8 @@ export function init(root: HTMLElement | null = document.querySelector('.pl')) {
   });
   dr.addEventListener('change', e => { const t = e.target as HTMLInputElement; if (t.matches('[data-cqi]')) { const i = +t.parentElement!.dataset.ci!; S.cart[i].q = Math.max(1, parseInt(t.value) || 1); saveCart(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && dr.classList.contains('open')) closeCart(); });
+
+  scrollHint($$('.pl-scroll'));
 
   /* ---------- старт ---------- */
   setMat(S.mat); setMode(S.mode); saveCart();

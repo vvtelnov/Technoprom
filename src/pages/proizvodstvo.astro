@@ -12,7 +12,7 @@ import { facts } from '../data/facts';
   crumbs={[{ name: 'Производство', href: '/proizvodstvo/' }]}
 >
   <div class="lp-facts" slot="aside">
-    {facts.map((f) => <div>{f.tbd && <span class="tbd">{f.tbd}&nbsp;</span>}{f.text}</div>)}
+    {facts.map((f) => <div><span>{f.tbd && <span class="tbd">{f.tbd}</span>}{f.tbd && ' '}{f.text}</span></div>)}
   </div>
   <div class="flush"><Production /><Approach /></div>
 </PageLayout>

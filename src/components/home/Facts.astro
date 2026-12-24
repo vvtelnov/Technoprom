@@ -59,6 +59,7 @@ import { facts } from '../../data/facts';
 .fq.lit,.fgrid:not(.running) .fq:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 36px rgba(239,129,41,.25)}
 .fq.lit::before,.fgrid:not(.running) .fq:hover::before{opacity:1}
 @media(max-width:1100px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px) and (max-width:1100px){.fq{aspect-ratio:auto;min-height:120px}}
 @media(max-width:520px){.fgrid{grid-template-columns:1fr 1fr}}
 .facts.gridbg{background-color:var(--g1)}
 </style>
